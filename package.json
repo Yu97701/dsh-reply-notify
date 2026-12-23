@@ -2,7 +2,7 @@
   "name": "@local/dsh-reply-notify",
   "version": "2.1.0",
   "private": true,
-  "description": "DSH 对话提醒：会话完成/出错/提问/权限等通知，支持系统通知、应用内提示、14 种音效、自定义音频、专注与后台提醒规则，并显示任务、模型、状态和本轮费用。",
+  "description": "DSH 对话提醒：会话完成/出错/提问/权限等通知，支持系统通知、应用内提示、14 种音效、自定义音频、专注与后台提醒规则，支持与 dsh-cost-meter 联动显示本轮费用。",
   "license": "MIT",
   "author": "Yu97701 and contributors",
   "contributors": [

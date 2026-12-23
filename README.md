@@ -1,6 +1,6 @@
 # DSH 对话提醒
 
-**DeepSeek Harness 的会话提醒插件。** 助手回复完成、出错、向你提问或申请权限时提醒你；以任务名作标题，正文显示模型与状态。
+**DeepSeek Harness 的会话提醒插件。** 助手回复完成、出错、向你提问或申请权限时提醒你；以任务名作标题，正文显示模型与状态。**支持与 `dsh-cost-meter` 联动**，在通知标题旁显示本轮估算费用。
 
 适配 DSH 0.3.x（本机基线：Windows 桌面版 0.3.0-rc.4）。社区项目，非 DeepSeek 官方插件。
 
@@ -10,7 +10,7 @@
 
 - **四种呈现方式**：系统通知、右上角轻提示、居中弹窗、底部横幅。
 - **14 种合成提示音**：叮咚、低鸣、轻响、警示，以及完成上扬、清脆叮咚、柔和和弦、双声提示、木质敲击、请求确认、紧急三连、清亮铃声、水滴提示、能量上扬。
-- **通知标题显示本轮费用**：安装 `dsh-cost-meter` 时，回复完成或出错的标题会显示本轮估算金额，例如「任务完成提示框 · ¥0.1219」。费用直接读取该插件的结果，不在本插件内重复计价。
+- **支持与 `dsh-cost-meter` 联动**：安装该插件时，回复完成或出错的标题会显示本轮估算金额，例如「任务完成提示框 · ¥0.1219」。通知通过费用插件提供的本轮费用接口联动显示金额，不在本插件内重复计价。
 - **外部 Webhook 推送**：可在设置里填自己的 HTTP(S) Webhook；每条通过开关、时机规则的提醒还会由宿主 POST 一条 JSON（`title`、`body`、`kind`、`sessionId`），可接到自己的手机推送服务。仍需 DSH 运行。
 - **更完整的结束状态**：除正常完成与出错外，读取 DSH Host 的 `turn/end` 结束原因，区分 Token 上限、被阻塞、被中止、进程中断，并用对应状态文案提醒（这些情况沿用「回复出错」的开关和音效）。
 - **待处理催办与静音时段**：审批或提问一直未处理时按设定分钟数重复提醒（0 为关闭）；本地静音时段内只保留权限申请提醒，可跨午夜。
@@ -80,7 +80,7 @@
 
 **DSH conversation alerts** for DeepSeek Harness. It notifies you when a reply finishes, fails, asks you something, or waits for permission approval. The task name is the title; the model and status are shown in the body.
 
-The event engine, per-kind settings, custom audio, focus/background handling, subagent-aware completion waits, cross-tab de-duplication and desktop window-raise behavior are based on the MIT-licensed [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification). The plugin keeps its four presentation styles (system notification, top-right toast, centered dialog, bottom banner), 14 built-in synthesized sounds, task-title / model / status copy, response/error/question/tool detail, and migration from v1 settings. When dsh-cost-meter is installed, completed/failed titles also show that turn's estimated cost. An optional generic HTTP(S) webhook posts each allowed alert as JSON through the host; DSH must stay running. Host `turn/end` reasons distinguish token-limit, blocked, aborted and interrupted endings; pending approvals/questions can repeat on a configurable interval, quiet hours can suppress non-permission alerts, per-session mute is available, and opt-in in-window Allow once / Reject buttons are available for live permission requests.
+The event engine, per-kind settings, custom audio, focus/background handling, subagent-aware completion waits, cross-tab de-duplication and desktop window-raise behavior are based on the MIT-licensed [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification). The plugin keeps its four presentation styles (system notification, top-right toast, centered dialog, bottom banner), 14 built-in synthesized sounds, task-title / model / status copy, response/error/question/tool detail, and migration from v1 settings. **It works with `dsh-cost-meter`** to show that turn's estimated cost beside completed/failed titles. An optional generic HTTP(S) webhook posts each allowed alert as JSON through the host; DSH must stay running. Host `turn/end` reasons distinguish token-limit, blocked, aborted and interrupted endings; pending approvals/questions can repeat on a configurable interval, quiet hours can suppress non-permission alerts, per-session mute is available, and opt-in in-window Allow once / Reject buttons are available for live permission requests.
 
 This release does not bundle TTS, tray/spend panels, or service-specific IM connectors; external push is the generic webhook above.
 
