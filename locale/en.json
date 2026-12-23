@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DSH conversation alerts",
-    "description": "A lightweight reminder plugin for DeepSeek Harness: when the assistant finishes (or stops or fails) a reply, it alerts you with a Windows desktop notification — a DeepSeek Harness banner in the bottom-right corner of the screen — so you still see it while another app is in front (DSH must stay running). It also alerts you when the assistant pauses for a one-time permission approval. Supports in-app prompts (top-right toast, centered dialog, bottom banner), ten sounds plus silent, separate permission notification and sound toggles, and volume, preview, and audition controls on the plugin page."
+    "description": "A lightweight reminder plugin for DeepSeek Harness: when the assistant finishes (or stops or fails) a reply, it alerts you with a Windows desktop notification — a DeepSeek Harness banner in the bottom-right corner of the screen — so you still see it while another app is in front (DSH must stay running). It also alerts you when the assistant pauses for a one-time permission approval. Notifications show the task name, model name, and status: replied, failed to reply, or permission requested. Supports in-app prompts (top-right toast, centered dialog, bottom banner), ten sounds plus silent, separate permission notification and sound toggles, and volume, preview, and audition controls on the plugin page."
   }
 }

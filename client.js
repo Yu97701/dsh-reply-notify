@@ -19,16 +19,14 @@ window.__ModuleLoader__.load({
     };
 
     const zh = {
-      'notify.title': '任务已完成',
-      'notify.body': '助手已经回复完这条消息，点击查看结果。',
-      'notify.failedTitle': '回复出错',
-      'notify.failedBody': '助手结束回复时报告了错误，点击查看详情。',
-      'notify.approvalTitle': '需要确认权限',
-      'notify.approvalBody': '助手正在等待你批准一项操作，点击查看并处理。',
-      'notify.approvalTestTitle': '测试：权限申请',
-      'notify.approvalTestBody': '这是一条权限申请提醒，说明权限提醒功能工作正常。',
-      'test.title': '测试提醒',
-      'test.body': '这是一条测试提醒，提醒功能工作正常。',
+      'notify.completedBody': '{model} 已回复',
+      'notify.failedBody': '{model} 回复出错',
+      'notify.approvalBody': '{model} 申请权限，待处理',
+      'notify.noModelCompleted': '助手已回复',
+      'notify.noModelFailed': '助手回复出错',
+      'notify.noModelApproval': '助手申请权限，待处理',
+      'notify.untitledTask': '未命名任务',
+      'notify.testTask': '测试任务',
       'ui.view': '查看',
       'ui.handle': '去处理',
       'ui.close': '关闭',
@@ -72,16 +70,14 @@ window.__ModuleLoader__.load({
     };
 
     const en = {
-      'notify.title': 'Task completed',
-      'notify.body': 'The assistant has finished replying. Click to view the result.',
-      'notify.failedTitle': 'Reply failed',
-      'notify.failedBody': 'The assistant ended the reply with an error. Click to view details.',
-      'notify.approvalTitle': 'Permission needed',
-      'notify.approvalBody': 'The assistant is waiting for your approval to continue. Click to review.',
-      'notify.approvalTestTitle': 'Test: permission request',
-      'notify.approvalTestBody': 'This is a test permission request reminder.',
-      'test.title': 'Test reminder',
-      'test.body': 'This is a test reminder from the plugin.',
+      'notify.completedBody': '{model} replied',
+      'notify.failedBody': '{model} failed to reply',
+      'notify.approvalBody': '{model} is requesting permission and needs your attention',
+      'notify.noModelCompleted': 'The assistant replied',
+      'notify.noModelFailed': 'The assistant failed to reply',
+      'notify.noModelApproval': 'The assistant is requesting permission and needs your attention',
+      'notify.untitledTask': 'Untitled task',
+      'notify.testTask': 'Test task',
       'ui.view': 'View',
       'ui.handle': 'Review',
       'ui.close': 'Close',
@@ -747,6 +743,43 @@ window.__ModuleLoader__.load({
         const audio = { ctx: null };
         const systemNotifications = new Set();
         let noticeSeq = 0;
+        const modelNames = new Map();
+        let modelsRemote = null;
+        let modelCatalogAt = 0;
+        let modelCatalogLoading = false;
+
+        function loadModelCatalog() {
+          if (modelCatalogLoading || !modelsRemote) return;
+          const now = Date.now();
+          if (modelCatalogAt > 0 && now - modelCatalogAt < 5 * 60 * 1000) return;
+          modelCatalogLoading = true;
+          Promise.resolve()
+            .then(function () { return modelsRemote.catalog(); })
+            .then(function (response) {
+              if (!response || !response.ok || !response.value || !Array.isArray(response.value.groups)) return;
+              const next = new Map();
+              response.value.groups.forEach(function (group) {
+                if (!group || !Array.isArray(group.models)) return;
+                group.models.forEach(function (model) {
+                  if (!model || model.id === undefined) return;
+                  next.set(String(group.id) + '\u0000' + String(model.id), String(model.name || model.id));
+                });
+              });
+              modelNames.clear();
+              next.forEach(function (value, key) { modelNames.set(key, value); });
+              modelCatalogAt = Date.now();
+            })
+            .catch(function () { /* model names are optional; fall back to model ids */ })
+            .finally(function () { modelCatalogLoading = false; });
+        }
+
+        ctx.inject(['remote', 'remote.models'], function (scope) {
+          scope.effect(function () {
+            modelsRemote = scope.remote.models;
+            loadModelCatalog();
+            return function () { modelsRemote = null; };
+          }, 'reply-notify: model catalog');
+        });
 
         function showNotice(style, sessionId, title, body, needsGrant, tone) {
           noticeSeq += 1;
@@ -795,6 +828,65 @@ window.__ModuleLoader__.load({
           }
         }
 
+        function sessionModelSelection(sessionId) {
+          try {
+            const list = ctx.sessions.list.getSnapshot();
+            if (!list) return null;
+            const snapshot = list.projectionsBySession && list.projectionsBySession[sessionId];
+            const row = list.byId && list.byId[sessionId];
+            const projection = (snapshot && snapshot.values && snapshot.values.modelSelection)
+              || (row && row.projectionValues && row.projectionValues.modelSelection);
+            if (!projection) return null;
+            return projection.lastUsed || projection.next || null;
+          } catch (err) {
+            return null;
+          }
+        }
+
+        function modelLabelFor(sessionId) {
+          const selection = sessionModelSelection(sessionId);
+          if (!selection) return '';
+          const key = String(selection.provider) + '\u0000' + String(selection.model);
+          let label = modelNames.get(key);
+          if (!label) {
+            loadModelCatalog();
+            label = modelNames.get(key);
+          }
+          return label || String(selection.model || '');
+        }
+
+        function previewModelLabel() {
+          loadModelCatalog();
+          try {
+            const list = ctx.sessions.list.getSnapshot();
+            if (!list || !list.byId) return '';
+            const ids = Array.isArray(list.ids) ? list.ids : Object.keys(list.byId);
+            const rows = ids.map(function (id) { return list.byId[id]; })
+              .filter(function (row) { return Boolean(row) && row.origin !== 'subagent'; });
+            rows.sort(function (left, right) {
+              return (Number(right.updatedAt) || 0) - (Number(left.updatedAt) || 0);
+            });
+            for (let i = 0; i < rows.length; i++) {
+              const label = modelLabelFor(rows[i].id);
+              if (label) return label;
+            }
+          } catch (err) {
+            // Fall through to the generic assistant label.
+          }
+          return '';
+        }
+
+        function buildMessage(kind, sessionId, isTest) {
+          const title = isTest ? t('notify.testTask') : (sessionTitleFor(sessionId) || t('notify.untitledTask'));
+          const model = isTest ? previewModelLabel() : modelLabelFor(sessionId);
+          const key = kind === 'approval'
+            ? (model ? 'notify.approvalBody' : 'notify.noModelApproval')
+            : kind === 'failed'
+              ? (model ? 'notify.failedBody' : 'notify.noModelFailed')
+              : (model ? 'notify.completedBody' : 'notify.noModelCompleted');
+          return { title: title, body: model ? t(key, { model: model }) : t(key) };
+        }
+
         function deliverNotification(style, sessionId, title, body, tone) {
           if (style === 'system') {
             const fallback = function () {
@@ -809,12 +901,8 @@ window.__ModuleLoader__.load({
 
         function fireCompletion(sessionId, isTest, failed) {
           const settings = settingsStore.get();
-          const title = t(isTest ? 'test.title' : failed ? 'notify.failedTitle' : 'notify.title');
-          const baseBody = t(isTest ? 'test.body' : failed ? 'notify.failedBody' : 'notify.body');
-          const sessionTitle = isTest ? '' : sessionTitleFor(sessionId);
-          const body = sessionTitle ? sessionTitle + ' — ' + baseBody : baseBody;
-
-          deliverNotification(settings.style, sessionId, title, body, 'success');
+          const message = buildMessage(failed ? 'failed' : 'completed', sessionId, isTest);
+          deliverNotification(settings.style, sessionId, message.title, message.body, failed ? 'warning' : 'success');
 
           if (settings.sound !== 'none') {
             try {
@@ -827,13 +915,10 @@ window.__ModuleLoader__.load({
 
         function fireApproval(sessionId, isTest) {
           const settings = settingsStore.get();
-          const title = t(isTest ? 'notify.approvalTestTitle' : 'notify.approvalTitle');
-          const baseBody = t(isTest ? 'notify.approvalTestBody' : 'notify.approvalBody');
-          const sessionTitle = isTest ? '' : sessionTitleFor(sessionId);
-          const body = sessionTitle ? sessionTitle + ' — ' + baseBody : baseBody;
+          const message = buildMessage('approval', sessionId, isTest);
 
           if (settings.approvalNotify) {
-            deliverNotification(settings.style, sessionId, title, body, 'warning');
+            deliverNotification(settings.style, sessionId, message.title, message.body, 'warning');
           }
           if (settings.approvalSoundEnabled && settings.approvalSound !== 'none') {
             try {
@@ -938,7 +1023,7 @@ window.__ModuleLoader__.load({
             return ctx.slots.register({
               name: 'shell.overlay',
               id: 'reply-notify-overlay',
-              order: 104,
+              order: 105,
               locale: NS,
               inject: function () {
                 return {

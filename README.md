@@ -14,13 +14,22 @@
 
 ## 它是怎么提醒你的
 
-默认使用 **桌面系统通知**：Windows 会在屏幕右下角弹出 DeepSeek Harness 的通知横幅，效果类似桌面版微信/QQ 的消息提示；即使你在看别的软件、DSH 不在前台，也能看到（需保持 DSH 运行）。点击通知会回到对应会话。
+默认使用 **桌面系统通知**：Windows 会在屏幕右下角弹出 DeepSeek Harness 的通知横幅，效果类似桌面版微信/QQ 的消息提示；即使你在看别的软件、DSH 不在前台，也能看到（需保持 DSH 运行）。
 
 也可以改成 **应用内提示**：只显示在 DSH 窗口内，可选右上角轻提示、居中弹窗或底部横幅。
+
+通知内容会直接写明是哪件事、哪个模型、什么状态：
+
+- 回复完成：标题是任务名，正文如「DeepSeek-V4.1-Flash 已回复」。
+- 回复出错：正文如「DeepSeek-V4.1-Flash 回复出错」。
+- 等待权限：正文如「Qwen4-35B-A3B … 申请权限，待处理」。
+
+任务名取自 DSH 会话标题；模型名优先取当前模型目录里的显示名，取不到时回退为模型 ID。
 
 ## 功能
 
 - **两类关键时刻**：助手回复完成 / 停止 / 出错时提醒；等待单次权限批准时也提醒。
+- **任务、模型、状态一目了然**：标题是任务（会话）名，正文显示实际回复的模型和「已回复 / 回复出错 / 申请权限，待处理」。
 - **4 种提醒样式**：桌面系统通知、右上角轻提示、居中弹窗、底部横幅。
 - **10 种提示音 + 静音**：完成提醒和权限申请可各选各的音效，音量可调，支持预览试听。
 - **权限申请独立开关**：通知与提示音可分别开启/关闭，并可选独立的权限申请提示音。
@@ -71,7 +80,7 @@
 - 插件加载或重载时已经存在的权限申请不补发提醒。
 - 应用内轻提示 / 横幅 / 弹窗共用一个位置，后到的提醒可能替换前一条。
 - 子代理（subagent）的子会话不触发提醒。
-- 点击通知只会打开会话，不会自动批准权限；回到 DSH 后请自己确认或拒绝。
+- 插件不会自动批准权限；回到 DSH 后请自己确认或拒绝。
 - 提示音在浏览器里实时合成；浏览器自动播放策略可能要求你先与页面交互一次。插件不发送任何数据。
 
 ## 兼容性
@@ -102,13 +111,22 @@ Tested with DSH 0.3.0-rc.4 on Windows Desktop. Community project, not affiliated
 
 ### How it notifies you
 
-By default it uses a **Windows desktop notification**: a DeepSeek Harness banner in the bottom-right corner of your screen, like a desktop messaging notification. It remains visible while another app is in front (DSH must stay running). Clicking it returns to the session.
+By default it uses a **Windows desktop notification**: a DeepSeek Harness banner in the bottom-right corner of your screen, like a desktop messaging notification. It remains visible while another app is in front (DSH must stay running).
 
 You can instead use **in-app prompts** inside DSH: a top-right toast, a centered dialog, or a bottom banner.
+
+The notification states the task, model, and status:
+
+- Reply finished: the title is the task name; the body reads e.g. “DeepSeek-V4.1-Flash replied”.
+- Reply error: “DeepSeek-V4.1-Flash failed to reply”.
+- Permission request: “Qwen4-35B-A3B … is requesting permission and needs your attention”.
+
+The task name comes from the DSH session title. The model name comes from the model catalog's display name, falling back to the model ID.
 
 ### Features
 
 - Two trigger points: when the assistant finishes, stops, or errors a reply; and when it pauses for a one-time permission approval.
+- **Informative notifications**: the title is the task (session) name; the body shows the model and status — “replied”, “failed to reply”, or “is requesting permission and needs your attention”.
 - Four alert styles: Windows desktop notification, top-right toast, centered dialog, bottom banner.
 - Ten built-in sounds plus silent, with separate choices for reply completion and permission requests, adjustable volume, preview, and audition.
 - Separate notification and sound toggles for permission requests, with their own sound selector.
@@ -159,7 +177,7 @@ Defaults: desktop system notification, 70% volume, completion sound **Rising suc
 - An approval already pending when the plugin loads or reloads is not announced again.
 - In-app toast, banner, and dialog notices share one slot, so a newer reminder may replace an older one that is still visible.
 - Subagent child sessions do not trigger reminders.
-- Opening a notification opens the session; it does not approve a pending permission request.
+- The plugin never approves a permission request; handle it in DSH yourself.
 - Sounds are synthesized in the browser with Web Audio; autoplay rules may delay audio until you interact with the page. The plugin sends no data anywhere.
 
 ### Compatibility
