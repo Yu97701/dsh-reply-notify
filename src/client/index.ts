@@ -57,7 +57,7 @@ import {
 import { MAX_CUSTOM_AUDIO_BYTES, readCustomSound, readFileAsDataUrl, writeCustomSound } from './custom-audio.ts'
 import {
   NotificationDispatcher, NotificationEngine, sessionDetailOf,
-  type ChatSnapshotLike, type PendingFacts, type SessionDetail,
+  type ChatSnapshotLike, type NotificationEvent, type PendingFacts, type SessionDetail,
 } from './notification-service.ts'
 import { showInAppAlert } from './in-app.ts'
 import { createNotificationsStore } from './settings-store.ts'
@@ -65,6 +65,7 @@ import {
   NotificationsSection, type NotificationsSectionInjected,
 } from './NotificationsSection.tsx'
 import { en, zh, type NotificationsKey } from './locales.ts'
+import { TURN_FACTS_ROUTE } from '../turn-facts-route.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap {
@@ -136,6 +137,35 @@ export function apply(ctx: ClientContext): void {
       ctx.uiWorkspace.openSession(sessionId)
     } catch (error) {
       console.warn('[dsh-reply-notify] could not open the notification session', sessionId, error)
+    }
+  }
+  const fetchTurnCost = async (sessionId: SessionId): Promise<NotificationEvent['cost'] | undefined> => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => { controller.abort() }, 1500)
+    try {
+      const response = await fetch(
+        `${TURN_FACTS_ROUTE}?sessionId=${encodeURIComponent(String(sessionId))}`,
+        { signal: controller.signal, credentials: 'same-origin', cache: 'no-store' },
+      )
+      if (!response.ok) return undefined
+      const payload = await response.json() as {
+        ok?: unknown
+        cost?: { amount?: unknown; currency?: unknown; decimals?: unknown; tokens?: unknown } | null
+      }
+      const cost = payload?.cost
+      if (payload?.ok !== true || cost == null || typeof cost.amount !== 'number' || !Number.isFinite(cost.amount)) {
+        return undefined
+      }
+      return {
+        amount: cost.amount,
+        currency: typeof cost.currency === 'string' ? cost.currency : 'USD',
+        ...(typeof cost.decimals === 'number' ? { decimals: cost.decimals } : {}),
+        ...(typeof cost.tokens === 'number' ? { tokens: cost.tokens } : {}),
+      }
+    } catch {
+      return undefined
+    } finally {
+      clearTimeout(timer)
     }
   }
   const inAppLabels = (): { view: string; close: string; ok: string } => ({
@@ -348,8 +378,12 @@ export function apply(ctx: ClientContext): void {
       // One tab wins the event (a visible tab ahead of a background one); the
       // others stay silent for it. Without BroadcastChannel every tab claims
       // its own event, i.e. the pre-coordination behavior.
-      void coordinator.claim(`${event.sessionId}:${event.kind}`).then((owned) => {
-        if (owned) dispatcher.dispatch({ ...event, model })
+      void coordinator.claim(`${event.sessionId}:${event.kind}`).then(async (owned) => {
+        if (!owned) return
+        const wantsCost = currentSettings().showTurnCost
+          && (event.kind === 'completed' || event.kind === 'failed')
+        const cost = wantsCost ? await fetchTurnCost(event.sessionId) : undefined
+        dispatcher.dispatch({ ...event, model, ...(cost === undefined ? {} : { cost }) })
       })
     },
   })
@@ -393,11 +427,12 @@ export function apply(ctx: ClientContext): void {
   }), 'dsh-session-notification: pending watch')
 
   /** Persist one top-level preference through the scope, mirroring optimistically. */
-  const persist = (field: 'alertStyle' | 'browserEnabled' | 'currentNotificationMode' | 'notificationMode' | 'soundEnabled' | 'volume', value: unknown): void => {
+  const persist = (field: 'alertStyle' | 'browserEnabled' | 'currentNotificationMode' | 'notificationMode' | 'showTurnCost' | 'soundEnabled' | 'volume', value: unknown): void => {
     if (field === 'browserEnabled') bound?.setBrowserEnabled(value as boolean)
     else if (field === 'alertStyle') bound?.setAlertStyle(value as AlertStyle)
     else if (field === 'currentNotificationMode') bound?.setCurrentNotificationMode(value as CurrentNotificationMode)
     else if (field === 'notificationMode') bound?.setNotificationMode(value as NotificationMode)
+    else if (field === 'showTurnCost') bound?.setShowTurnCost(value as boolean)
     else if (field === 'soundEnabled') bound?.setSoundEnabled(value as boolean)
     else bound?.setVolume(value as number)
     void scope.set(field, value)
@@ -428,6 +463,7 @@ export function apply(ctx: ClientContext): void {
       setAlertStyle: (style) => { persist('alertStyle', style) },
       setCurrentNotificationMode: (mode) => { persist('currentNotificationMode', mode) },
       setNotificationMode: (mode) => { persist('notificationMode', mode) },
+      setShowTurnCost: (show) => { persist('showTurnCost', show) },
       setSoundEnabled: (enabled) => { persist('soundEnabled', enabled) },
       setVolume: (volume) => { persist('volume', Math.min(1, Math.max(0, volume))) },
       setType: (kind, patch) => { persistType(kind, patch) },

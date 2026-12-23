@@ -38,6 +38,7 @@ function renderSection(state: NotificationsState, callbacks: Partial<Notificatio
     setAlertStyle: vi.fn(),
     setCurrentNotificationMode: vi.fn(),
     setNotificationMode: vi.fn(),
+    setShowTurnCost: vi.fn(),
     setSoundEnabled: vi.fn(),
     setVolume: vi.fn(),
     setType: vi.fn(),
@@ -74,9 +75,9 @@ describe('NotificationsSection', () => {
     expect(screen.getByText(zh['type.permission.title'])).toBeTruthy()
   })
 
-  it('renders six switches: browser, sound, and one per kind', () => {
+  it('renders seven switches: browser, sound, cost, and one per kind', () => {
     renderSection(stateOf())
-    expect(screen.getAllByRole('switch')).toHaveLength(6)
+    expect(screen.getAllByRole('switch')).toHaveLength(7)
   })
 
   it('picks a current-session alert mode from the official menu', () => {
@@ -114,7 +115,7 @@ describe('NotificationsSection', () => {
   it('toggles a kind enable switch through setType', () => {
     const callbacks = renderSection(stateOf())
     const switches = screen.getAllByRole('switch')
-    fireEvent.click(switches[3]) // failed row switch (0 browser, 1 sound, 2 completed, 3 failed)
+    fireEvent.click(switches[4]) // failed row switch (0 browser, 1 sound, 2 cost, 3 completed, 4 failed)
     expect(callbacks.setType).toHaveBeenCalledWith('failed', { enabled: false })
   })
 

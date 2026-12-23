@@ -61,7 +61,16 @@ export interface NotificationEvent {
     detail: string;
     /** Display name of the model that produced the event, when known. */
     model?: string;
+    /** Optional turn cost facts read from the installed dsh-cost-meter service. */
+    cost?: {
+        amount: number;
+        currency: string;
+        decimals?: number;
+        tokens?: number;
+    };
 }
+/** Compact currency label appended to the task title, e.g. `¥0.1219`. */
+export declare function formatNotificationCost(cost: NotificationEvent['cost']): string;
 /** Engine dependencies (injected by the browser wiring; stubbed in tests). */
 export interface NotificationEnginePorts {
     /** Read one session's detail snapshot; undefined when unavailable. */

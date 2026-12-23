@@ -36,6 +36,8 @@ export interface NotificationsSectionInjected {
   setCurrentNotificationMode: (mode: CurrentNotificationMode) => void
   /** Persist the notification scope (which sessions alert, subagent wait). */
   setNotificationMode: (mode: NotificationMode) => void
+  /** Persist whether this turn's cost is appended to the alert title. */
+  setShowTurnCost: (show: boolean) => void
   /** Persist the sound master switch. */
   setSoundEnabled: (enabled: boolean) => void
   /** Persist the master volume. */
@@ -198,7 +200,7 @@ function VolumeSlider({ value, label, onChange }: {
  * @param props - composed slot props.
  */
 export function NotificationsSection({
-  t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setSoundEnabled, setVolume, setType, testSound,
+  t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost, setSoundEnabled, setVolume, setType, testSound,
   requestPermission, testBrowserNotification, uploadCustomSound,
 }: NotificationsSectionProps) {
   const { settings, permission, customSounds } = useStore(state => state)
@@ -280,6 +282,16 @@ export function NotificationsSection({
           </div>
           <div className={css.rowActions}>
             <Switch on={settings.soundEnabled} label={t('sound.title')} onChange={setSoundEnabled} />
+          </div>
+        </li>
+
+        <li className={css.row}>
+          <div className={css.rowText}>
+            <div className={css.rowTitle}>{t('cost.title')}</div>
+            <div className={css.desc}>{t('cost.desc')}</div>
+          </div>
+          <div className={css.rowActions}>
+            <Switch on={settings.showTurnCost} label={t('cost.title')} onChange={setShowTurnCost} />
           </div>
         </li>
 

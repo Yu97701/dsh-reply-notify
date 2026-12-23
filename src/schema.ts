@@ -35,6 +35,7 @@ export const NotificationSettingsSchema: z<PersistedNotificationSettings> = z.ob
   browserEnabled: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.browserEnabled),
   currentNotificationMode: z.union([...CURRENT_NOTIFICATION_MODES]).default(DEFAULT_NOTIFICATION_SETTINGS.currentNotificationMode),
   notificationMode: z.union([...NOTIFICATION_MODES]).default(DEFAULT_NOTIFICATION_SETTINGS.notificationMode),
+  showTurnCost: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.showTurnCost),
   soundEnabled: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.soundEnabled),
   volume: z.number().min(0).max(1).default(DEFAULT_NOTIFICATION_SETTINGS.volume),
   types: z.object({

@@ -12,6 +12,8 @@ export interface NotificationsSectionInjected {
     setCurrentNotificationMode: (mode: CurrentNotificationMode) => void;
     /** Persist the notification scope (which sessions alert, subagent wait). */
     setNotificationMode: (mode: NotificationMode) => void;
+    /** Persist whether this turn's cost is appended to the alert title. */
+    setShowTurnCost: (show: boolean) => void;
     /** Persist the sound master switch. */
     setSoundEnabled: (enabled: boolean) => void;
     /** Persist the master volume. */
@@ -33,4 +35,4 @@ export type NotificationsSectionProps = PropsRuntime<'settings.section'> & Props
  * Render the Notifications settings section.
  * @param props - composed slot props.
  */
-export declare function NotificationsSection({ t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setSoundEnabled, setVolume, setType, testSound, requestPermission, testBrowserNotification, uploadCustomSound, }: NotificationsSectionProps): import("react").JSX.Element;
+export declare function NotificationsSection({ t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost, setSoundEnabled, setVolume, setType, testSound, requestPermission, testBrowserNotification, uploadCustomSound, }: NotificationsSectionProps): import("react").JSX.Element;

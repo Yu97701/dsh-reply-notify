@@ -73,6 +73,8 @@ export interface NotificationSettings {
   currentNotificationMode: CurrentNotificationMode
   /** Which sessions alert and whether the main session waits for subagents. */
   notificationMode: NotificationMode
+  /** Append this turn's estimated cost beside the notification title when dsh-cost-meter is available. */
+  showTurnCost: boolean
   /** Master switch for sound playback. */
   soundEnabled: boolean
   /** Master playback volume in [0, 1] (0–100%). It scales the signal after
@@ -96,6 +98,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = Object.freeze
   // would otherwise alert once per subagent, and a pause between waves is not
   // a finished run.
   notificationMode: 'main-wait',
+  showTurnCost: true,
   soundEnabled: true,
   // Preserve reply-notify v1's 70% default. Existing v1 values migrate by
   // dividing the old 0-100 value by 100; the sound engine is calibrated to
@@ -193,6 +196,8 @@ export function resolveNotificationSettings(raw: unknown): NotificationSettings 
       ? source.browserEnabled : DEFAULT_NOTIFICATION_SETTINGS.browserEnabled,
     currentNotificationMode: currentMode(),
     notificationMode: mode(),
+    showTurnCost: typeof source.showTurnCost === 'boolean'
+      ? source.showTurnCost : DEFAULT_NOTIFICATION_SETTINGS.showTurnCost,
     soundEnabled: typeof source.soundEnabled === 'boolean'
       ? source.soundEnabled : DEFAULT_NOTIFICATION_SETTINGS.soundEnabled,
     volume,

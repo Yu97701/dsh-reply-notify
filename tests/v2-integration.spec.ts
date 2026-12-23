@@ -57,10 +57,11 @@ describe('model-aware notification body', () => {
       title: '任务完成提示框',
       detail: '已经补上开关和提示音。',
       model: 'DeepSeek-V4.1-Flash',
+      cost: { amount: 0.1219, currency: 'CNY', decimals: 4 },
     }
     dispatcher.dispatch(event)
     expect(events).toEqual([{
-      title: '任务完成提示框',
+      title: '任务完成提示框 · ¥0.1219',
       body: 'DeepSeek-V4.1-Flash 已回复\n已经补上开关和提示音。',
     }])
   })

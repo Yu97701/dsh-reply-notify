@@ -7,22 +7,24 @@
  * browser-local (localStorage), so the host half registers no settings: the
  * browser half runs on its own against the harness services. The exported
  * `NotificationSettingsSchema` stays available for a future host-config
- * adoption. The one host-side job is the desktop window-raise route, which a
- * page cannot do itself (see ./desktop-raise.ts).
+ * adoption. The host half owns the desktop window-raise route and a small
+ * same-origin read route for the just-finished turn's optional cost facts.
  */
 import type { Context } from '@deepseek-ai/cordis'
 import { registerDesktopRaise } from './desktop-raise.ts'
+import { registerTurnFacts } from './turn-facts.ts'
 
 export { NOTIFICATIONS_NS, CURRENT_NOTIFICATION_MODES } from './settings.ts'
 export type { CurrentNotificationMode, NotificationSettings, NotificationTypeSettings, NotificationType, SoundId } from './settings.ts'
 export { DEFAULT_NOTIFICATION_SETTINGS, NOTIFICATION_TYPES, SOUND_IDS, resolveNotificationSettings } from './settings.ts'
 export { NotificationSettingsSchema } from './schema.ts'
+export { latestCompletedTurn, readTurnCost, TURN_FACTS_ROUTE } from './turn-facts.ts'
 
 /**
- * Start the host half: only the desktop window-raise route. Settings stay
- * browser-local, so nothing else runs host-side.
+ * Start the host half: desktop window raise and read-only turn cost facts.
  * @param ctx - Host context.
  */
 export function apply(ctx: Context): void {
   registerDesktopRaise(ctx)
+  registerTurnFacts(ctx)
 }

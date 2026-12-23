@@ -76,6 +76,29 @@ export interface NotificationEvent {
   detail: string
   /** Display name of the model that produced the event, when known. */
   model?: string
+  /** Optional turn cost facts read from the installed dsh-cost-meter service. */
+  cost?: {
+    amount: number
+    currency: string
+    decimals?: number
+    tokens?: number
+  }
+}
+
+/** Compact currency label appended to the task title, e.g. `¥0.1219`. */
+export function formatNotificationCost(cost: NotificationEvent['cost']): string {
+  if (cost === undefined || typeof cost.amount !== 'number' || !Number.isFinite(cost.amount)) return ''
+  const currency = typeof cost.currency === 'string' && cost.currency.length > 0 ? cost.currency : 'USD'
+  const digits = typeof cost.decimals === 'number' && Number.isFinite(cost.decimals)
+    ? Math.min(10, Math.max(0, Math.round(cost.decimals)))
+    : 4
+  const symbols: Record<string, string> = {
+    CNY: '¥', USD: '$', EUR: '€', GBP: '£', JPY: '¥', HKD: 'HK$', TWD: 'NT$',
+  }
+  const symbol = symbols[currency]
+  return symbol === undefined
+    ? `${currency} ${cost.amount.toFixed(digits)}`
+    : `${symbol}${cost.amount.toFixed(digits)}`
 }
 
 /** Engine dependencies (injected by the browser wiring; stubbed in tests). */
@@ -482,7 +505,8 @@ export class NotificationDispatcher {
     const away = this.deps.isHidden() || (mode === 'unfocused' && this.deps.hasFocus?.() === false)
     if (isCurrent && !away && mode !== 'always') return
 
-    const title = event.title
+    const costLabel = formatNotificationCost(event.cost)
+    const title = costLabel.length > 0 ? `${event.title} · ${costLabel}` : event.title
     const template = this.deps.t(`notify.${event.kind}.body`)
     const detail = truncateDetail(event.detail)
     const model = event.model !== undefined && event.model.trim().length > 0

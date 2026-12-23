@@ -15,6 +15,8 @@ export declare const zh: {
     'style.toast': string;
     'style.modal': string;
     'style.banner': string;
+    'cost.title': string;
+    'cost.desc': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;
@@ -91,6 +93,8 @@ export declare const en: {
     'style.toast': string;
     'style.modal': string;
     'style.banner': string;
+    'cost.title': string;
+    'cost.desc': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;

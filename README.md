@@ -1,20 +1,21 @@
 # DSH 对话提醒
 
-**DeepSeek Harness 的会话提醒插件。** 助手回复完成、出错、向你提问或申请权限时提醒你；以任务名作标题，正文显示模型与状态。v2.0 以社区成熟开源实现为基座，整合了更适合桌面使用的提醒能力。
+**DeepSeek Harness 的会话提醒插件。** 助手回复完成、出错、向你提问或申请权限时提醒你；以任务名作标题，正文显示模型与状态。
 
 适配 DSH 0.3.x（本机基线：Windows 桌面版 0.3.0-rc.4）。社区项目，非 DeepSeek 官方插件。
 
-## v2.0 整合版做了什么
+## v2.0 的新内容
 
-这一版不再把所有通知逻辑重新写一遍。**事件引擎、每类通知设置、自定义音频、专注/后台判断、子代理等待、多窗口去重和点击唤起**来自 MIT 许可的 [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification)，并在其上重新接入原插件的差异：
+**事件引擎、每类通知设置、自定义音频、专注/后台判断、子代理等待、多窗口去重和点击唤起**基于 MIT 许可的 [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification)；原插件的以下功能继续保留并接入同一套设置：
 
 - **四种呈现方式**：系统通知、右上角轻提示、居中弹窗、底部横幅。
 - **原插件的 10 种合成提示音**：完成上扬、清脆叮咚、柔和和弦、双声提示、木质敲击、请求确认、紧急三连、清亮铃声、水滴提示、能量上扬；连同整合来的 4 种，共 14 种内置音效。
+- **通知标题显示本轮费用**：安装 `dsh-cost-meter` 时，回复完成或出错的标题会显示本轮估算金额，例如「任务完成提示框 · ¥0.1219」。费用直接读取该插件的结果，不在本插件内重复计价。
 - **任务名作标题，模型显示名 + 状态作正文**：如「DeepSeek-V4.1-Flash 已回复」「… 回复出错」「… 等你回答」「… 申请权限，待处理」。
 - **内容摘要**：回复完成附最后一段回复，出错附错误信息，提问附问题，权限申请附工具名/原因。
 - **v1.x 设置迁移**：旧版选过的样式、提示音、音量以及权限申请开关/音效会自动转成新版设置。
 
-整合时做了去重：没有把同类插件里互相重复的通知引擎、托盘、语音、聊天软件推送等整套再装一遍。**TTS 语音、托盘/花费面板、IM/Webhook 推送不在此版范围内**；它们要么超出「通知提醒」本身，要么依赖额外的系统组件或外部账号。
+本版不含 TTS 语音、托盘/花费面板、IM/Webhook 推送。
 
 ## 功能
 
@@ -61,9 +62,9 @@
 - 应用内提示一次只显示一条，后面的会替换前面的；不会生成历史列表。
 - 权限申请提醒只看 DSH 当前生效的待处理交互；如果还有更高优先级的提问或计划确认，要等它成为当前交互才提醒。插件加载前已经存在的审批不会补报。
 - 插件只负责提醒，不会替你批准权限。
-- 已测试基线：Windows 桌面版 DSH 0.3.0-rc.4；后端引擎的原有单元测试 + 本插件整合改动均已通过。其它平台/Web 版未做真机验收。
+- 已测试基线：Windows 桌面版 DSH 0.3.0-rc.4；单元测试与构建已通过。其它平台/Web 版未做真机验收。
 
-## 许可证与整合来源
+## 许可证与来源
 
 [MIT](LICENSE) · 第三方说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。本项目与 DeepSeek 官方无关。
 
@@ -73,9 +74,9 @@
 
 **DSH conversation alerts** for DeepSeek Harness. It notifies you when a reply finishes, fails, asks you something, or waits for permission approval. The task name is the title; the model and status are shown in the body.
 
-v2.0 is an integration release. The event engine, per-kind settings, custom audio, focus/background handling, subagent-aware completion waits, cross-tab de-duplication and desktop window-raise behavior come from the MIT-licensed [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification). On top of that base we restored and merged the distinctive reply-notify features: four presentation styles (system notification, top-right toast, centered dialog, bottom banner), ten original synthesized sounds (14 built-ins total), task-title / model / status copy, response/error/question/tool detail, and migration from v1 settings.
+The event engine, per-kind settings, custom audio, focus/background handling, subagent-aware completion waits, cross-tab de-duplication and desktop window-raise behavior are based on the MIT-licensed [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification). v2.0 keeps reply-notify's four presentation styles (system notification, top-right toast, centered dialog, bottom banner), ten original synthesized sounds (14 built-ins total), task-title / model / status copy, response/error/question/tool detail, and migration from v1 settings. When dsh-cost-meter is installed, completed/failed titles also show that turn's estimated cost.
 
-Other peers' duplicate engines, tray and spend panels, TTS, and IM/webhook push are intentionally not bundled here: they either duplicate the chosen engine or need extra system components or external accounts.
+This release does not bundle TTS, tray/spend panels, or IM/webhook push.
 
 **Install:** DSH → Plugins → Add plugin → `https://github.com/Yu97701/dsh-reply-notify`. If upgrading from v1.x, remove the old plugin first and install the latest one; the old style, sound, volume, and approval switches are migrated to the new settings when available. Refresh the DSH page or restart if the old UI remains.
 

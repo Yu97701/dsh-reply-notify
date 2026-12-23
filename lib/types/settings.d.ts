@@ -58,6 +58,8 @@ export interface NotificationSettings {
     currentNotificationMode: CurrentNotificationMode;
     /** Which sessions alert and whether the main session waits for subagents. */
     notificationMode: NotificationMode;
+    /** Append this turn's estimated cost beside the notification title when dsh-cost-meter is available. */
+    showTurnCost: boolean;
     /** Master switch for sound playback. */
     soundEnabled: boolean;
     /** Master playback volume in [0, 1] (0–100%). It scales the signal after
