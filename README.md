@@ -4,6 +4,20 @@
 
 适配 DSH 0.3.x（本机基线：Windows 桌面版 0.3.0-rc.4）。社区项目，非 DeepSeek 官方插件。
 
+## 效果预览
+
+![Windows 系统通知：标题显示任务名和本轮费用](docs/images/windows-notification-cost.png)
+
+*系统通知：标题显示任务名和本轮费用；正文显示模型、状态与回复摘要。*
+
+![提醒设置（上）：样式、时机、费用联动与 Webhook](docs/images/settings-reminders-top.png)
+
+*提醒设置（上）：提醒样式、当前会话时机、通知范围、与 dsh-cost-meter 联动的本轮费用和外部 Webhook。*
+
+![提醒设置（下）：催办、静音时段、按会话静音与各类提醒（会话名称已隐去）](docs/images/settings-reminders-bottom.png)
+
+*提醒设置（下）：静音时段、待处理催办、通知内直接审批、按会话静音、音量和四类事件设置（会话名称已隐去）。*
+
 ## 功能更新
 
 **事件引擎、每类通知设置、自定义音频、专注/后台判断、子代理等待、多窗口去重和点击唤起**基于 MIT 许可的 [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification)；原插件的以下功能继续保留并接入同一套设置：
