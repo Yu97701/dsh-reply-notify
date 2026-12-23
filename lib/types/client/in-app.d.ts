@@ -12,6 +12,12 @@ export interface InAppLabels {
     /** Acknowledge button label. */
     ok: string;
 }
+export interface InAppApprovalActions {
+    allowLabel: string;
+    rejectLabel: string;
+    onAllow: () => Promise<void>;
+    onReject: () => Promise<void>;
+}
 /** Remove the current in-window alert and its timer/key listener. */
 export declare function dismissInAppAlert(): void;
 /**
@@ -23,4 +29,4 @@ export declare function dismissInAppAlert(): void;
  * @param labels - localized action labels.
  * @param onOpen - open the related DSH session.
  */
-export declare function showInAppAlert(style: InAppStyle, title: string, body: string, tone: 'success' | 'warning', labels: InAppLabels, onOpen: () => void): void;
+export declare function showInAppAlert(style: InAppStyle, title: string, body: string, tone: 'success' | 'warning', labels: InAppLabels, onOpen: () => void, approval?: InAppApprovalActions): void;

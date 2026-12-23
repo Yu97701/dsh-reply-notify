@@ -15,6 +15,13 @@ export interface InAppLabels {
   ok: string
 }
 
+export interface InAppApprovalActions {
+  allowLabel: string
+  rejectLabel: string
+  onAllow: () => Promise<void>
+  onReject: () => Promise<void>
+}
+
 let root: HTMLDivElement | undefined
 let dismissTimer: ReturnType<typeof setTimeout> | undefined
 let keyListener: ((event: KeyboardEvent) => void) | undefined
@@ -94,6 +101,7 @@ export function showInAppAlert(
   tone: 'success' | 'warning',
   labels: InAppLabels,
   onOpen: () => void,
+  approval?: InAppApprovalActions,
 ): void {
   const host = ensureRoot()
   dismissInAppAlert()
@@ -136,12 +144,39 @@ export function showInAppAlert(
   ok.textContent = labels.ok
   ok.addEventListener('click', dismissInAppAlert)
   actions.append(view, ok)
+  if (approval !== undefined) {
+    let busy = false
+    const reject = document.createElement('button')
+    reject.type = 'button'
+    reject.className = 'dsh-rn2-btn'
+    reject.textContent = approval.rejectLabel
+    const allow = document.createElement('button')
+    allow.type = 'button'
+    allow.className = 'dsh-rn2-btn'
+    allow.textContent = approval.allowLabel
+    const controls = [view, ok, reject, allow]
+    const decide = (run: () => Promise<void>): void => {
+      if (busy) return
+      busy = true
+      for (const control of controls) control.disabled = true
+      void run().then(() => {
+        dismissInAppAlert()
+      }, () => {
+        busy = false
+        for (const control of controls) control.disabled = false
+      })
+    }
+    reject.addEventListener('click', () => { decide(approval.onReject) })
+    allow.addEventListener('click', () => { decide(approval.onAllow) })
+    // Append the decision pair after the passive View/OK controls.
+    actions.append(reject, allow)
+  }
   text.append(actions)
   card.append(icon, text)
   if (isModal) {
     container.append(card)
     container.addEventListener('click', (event) => { if (event.target === container) dismissInAppAlert() })
-  } else {
+  } else if (approval === undefined) {
     container.append(card)
     const close = document.createElement('button')
     close.type = 'button'

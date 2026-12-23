@@ -29,6 +29,10 @@ export declare const zh: {
     'quiet.desc': string;
     'quiet.start': string;
     'quiet.end': string;
+    'inlineApproval.title': string;
+    'inlineApproval.desc': string;
+    'approval.allowOnce': string;
+    'approval.reject': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;
@@ -123,6 +127,10 @@ export declare const en: {
     'quiet.desc': string;
     'quiet.start': string;
     'quiet.end': string;
+    'inlineApproval.title': string;
+    'inlineApproval.desc': string;
+    'approval.allowOnce': string;
+    'approval.reject': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;

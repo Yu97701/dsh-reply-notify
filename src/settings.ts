@@ -83,6 +83,8 @@ export interface NotificationSettings {
   repeatReminderMinutes: number
   /** Suppress non-permission alerts during the local-time quiet window. */
   quietHoursEnabled: boolean
+  /** Show actionable Allow once / Reject buttons in the in-window approval alert. */
+  inlineApproval: boolean
   /** Local time in HH:mm (24h). */
   quietHoursStart: string
   /** Local time in HH:mm (24h); end before start crosses midnight. */
@@ -115,6 +117,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = Object.freeze
   webhookUrl: '',
   repeatReminderMinutes: 10,
   quietHoursEnabled: false,
+  inlineApproval: false,
   quietHoursStart: '22:00',
   quietHoursEnd: '08:00',
   soundEnabled: true,
@@ -231,6 +234,8 @@ export function resolveNotificationSettings(raw: unknown): NotificationSettings 
     repeatReminderMinutes,
     quietHoursEnabled: typeof source.quietHoursEnabled === 'boolean'
       ? source.quietHoursEnabled : DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnabled,
+    inlineApproval: typeof source.inlineApproval === 'boolean'
+      ? source.inlineApproval : DEFAULT_NOTIFICATION_SETTINGS.inlineApproval,
     quietHoursStart: quietStart,
     quietHoursEnd: quietEnd,
     soundEnabled: typeof source.soundEnabled === 'boolean'

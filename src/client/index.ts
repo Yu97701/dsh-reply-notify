@@ -188,6 +188,15 @@ export function apply(ctx: ClientContext): void {
       body: JSON.stringify({ url, payload }),
     }).catch(() => { /* the in-app alert already fired; a push failure must not affect it */ })
   }
+  const currentApprovalOf = (sessionId: SessionId): NotificationEvent['approval'] | undefined => {
+    try {
+      const pending = ctx.uiSession.sessionStatus.getSnapshot().get(sessionId)?.pendingInteraction
+      if (pending?.kind === 'approval' && typeof (pending as { answer?: unknown }).answer === 'function') {
+        return pending as unknown as NotificationEvent['approval']
+      }
+    } catch { /* an interaction can disappear while an alert is being delivered */ }
+    return undefined
+  }
   const inAppLabels = (): { view: string; close: string; ok: string } => ({
     view: translate('ui.view'),
     close: translate('ui.close'),
@@ -266,10 +275,29 @@ export function apply(ctx: ClientContext): void {
     showBrowser: (title, body, tag, sessionId) => showBrowserNotification(title, body, tag, () => {
       openNotificationSession(sessionId)
     }),
-    showAlert: (title, body, kind, sessionId) => {
-      const style = currentSettings().alertStyle
+    showAlert: (title, body, kind, sessionId, approval) => {
+      const settings = currentSettings()
+      const style = settings.alertStyle
       const tone = kind === 'completed' ? 'success' : 'warning'
       const open = (): void => { openNotificationSession(sessionId) }
+      const actionable = kind === 'permission'
+        && settings.inlineApproval
+        && approval?.answerable === true
+      if (actionable && approval !== undefined) {
+        const approvalActions = {
+          allowLabel: translate('approval.allowOnce'),
+          rejectLabel: translate('approval.reject'),
+          onAllow: () => approval.answer('allowed-once'),
+          onReject: () => approval.answer('rejected'),
+        }
+        if (style === 'system') {
+          showBrowserNotification(title, body, `${NOTIFICATION_TAG_PREFIX}:${kind}`)
+        }
+        // Keep the actionable card until the approval settles; the Windows
+        // toast uses the page Notification API and cannot host buttons itself.
+        showInAppAlert('modal', title, body, tone, inAppLabels(), open, approvalActions)
+        return
+      }
       if (style === 'system') {
         const shown = showBrowserNotification(
           title,
@@ -417,12 +445,14 @@ export function apply(ctx: ClientContext): void {
             : endKinds[facts.endKind]
         const kind = status !== undefined && status !== 'failed' ? 'failed' : event.kind
         const cost = currentSettings().showTurnCost ? facts?.cost : undefined
+        const approval = kind === 'permission' ? currentApprovalOf(event.sessionId) : undefined
         dispatcher.dispatch({
           ...event,
           kind,
           ...(status === undefined ? {} : { status }),
           model,
           ...(cost === undefined ? {} : { cost }),
+          ...(approval === undefined ? {} : { approval }),
         })
       })
     },
@@ -502,9 +532,11 @@ export function apply(ctx: ClientContext): void {
         const key = `${id}:${kind}:repeat:${Math.floor(now / 60_000)}`
         void coordinator.claim(key).then((owned) => {
           if (!owned) return
+          const approval = kind === 'permission' ? currentApprovalOf(id) : undefined
           dispatcher.dispatch({
             kind, sessionId: id, title, detail: facts.detail,
             ...(model ? { model } : {}),
+            ...(approval === undefined ? {} : { approval }),
           })
         })
       }
@@ -517,7 +549,7 @@ export function apply(ctx: ClientContext): void {
   }, 'dsh-session-notification: pending watch')
 
   /** Persist one top-level preference through the scope, mirroring optimistically. */
-  const persist = (field: 'alertStyle' | 'browserEnabled' | 'currentNotificationMode' | 'notificationMode' | 'showTurnCost' | 'webhookEnabled' | 'webhookUrl' | 'repeatReminderMinutes' | 'quietHoursEnabled' | 'quietHoursStart' | 'quietHoursEnd' | 'soundEnabled' | 'volume', value: unknown): void => {
+  const persist = (field: 'alertStyle' | 'browserEnabled' | 'currentNotificationMode' | 'notificationMode' | 'showTurnCost' | 'webhookEnabled' | 'webhookUrl' | 'repeatReminderMinutes' | 'quietHoursEnabled' | 'quietHoursStart' | 'quietHoursEnd' | 'inlineApproval' | 'soundEnabled' | 'volume', value: unknown): void => {
     if (field === 'browserEnabled') bound?.setBrowserEnabled(value as boolean)
     else if (field === 'alertStyle') bound?.setAlertStyle(value as AlertStyle)
     else if (field === 'currentNotificationMode') bound?.setCurrentNotificationMode(value as CurrentNotificationMode)
@@ -529,6 +561,7 @@ export function apply(ctx: ClientContext): void {
     else if (field === 'quietHoursEnabled') bound?.setQuietHoursEnabled(value as boolean)
     else if (field === 'quietHoursStart') bound?.setQuietHoursStart(value as string)
     else if (field === 'quietHoursEnd') bound?.setQuietHoursEnd(value as string)
+    else if (field === 'inlineApproval') bound?.setInlineApproval(value as boolean)
     else if (field === 'soundEnabled') bound?.setSoundEnabled(value as boolean)
     else bound?.setVolume(value as number)
     void scope.set(field, value)
@@ -566,6 +599,7 @@ export function apply(ctx: ClientContext): void {
       setQuietHoursEnabled: (enabled) => { persist('quietHoursEnabled', enabled) },
       setQuietHoursStart: (value) => { persist('quietHoursStart', value) },
       setQuietHoursEnd: (value) => { persist('quietHoursEnd', value) },
+      setInlineApproval: (enabled) => { persist('inlineApproval', enabled) },
       setSoundEnabled: (enabled) => { persist('soundEnabled', enabled) },
       setVolume: (volume) => { persist('volume', Math.min(1, Math.max(0, volume))) },
       setType: (kind, patch) => { persistType(kind, patch) },

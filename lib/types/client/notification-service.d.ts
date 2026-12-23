@@ -71,6 +71,11 @@ export interface NotificationEvent {
     };
     /** More specific terminal state from the host's turn/end record; `kind` stays one of the four settings groups. */
     status?: 'failed' | 'maxTokens' | 'blocked' | 'aborted' | 'interrupted';
+    /** Live DSH approval interaction when this is a permission request (for optional inline actions). */
+    approval?: {
+        answerable: boolean;
+        answer: (outcome: 'allowed-once' | 'rejected') => Promise<void>;
+    };
 }
 /** Compact currency label appended to the task title, e.g. `¥0.1219`. */
 export declare function formatNotificationCost(cost: NotificationEvent['cost']): string;
@@ -209,7 +214,7 @@ export interface NotificationDispatcherDeps {
      * the original system-notification path is used (keeps older tests and
      * callers working).
      */
-    showAlert?: (title: string, body: string, kind: NotificationType, sessionId: SessionId) => void;
+    showAlert?: (title: string, body: string, kind: NotificationType, sessionId: SessionId, approval?: NotificationEvent['approval']) => void;
     /** Optional same-origin host proxy for the generic outbound webhook. */
     sendPush?: (payload: WebhookPayload) => void;
     /** Whether one session is the one currently shown in the main view. */

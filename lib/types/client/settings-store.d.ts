@@ -38,6 +38,7 @@ type NotificationsActions = {
     setQuietHoursEnabled: (draft: NotificationsState, enabled: boolean) => void;
     setQuietHoursStart: (draft: NotificationsState, value: string) => void;
     setQuietHoursEnd: (draft: NotificationsState, value: string) => void;
+    setInlineApproval: (draft: NotificationsState, enabled: boolean) => void;
     setSoundEnabled: (draft: NotificationsState, enabled: boolean) => void;
     setVolume: (draft: NotificationsState, volume: number) => void;
     setType: (draft: NotificationsState, kind: NotificationType, patch: Partial<NotificationTypeSettings>) => void;

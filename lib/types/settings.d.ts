@@ -68,6 +68,8 @@ export interface NotificationSettings {
     repeatReminderMinutes: number;
     /** Suppress non-permission alerts during the local-time quiet window. */
     quietHoursEnabled: boolean;
+    /** Show actionable Allow once / Reject buttons in the in-window approval alert. */
+    inlineApproval: boolean;
     /** Local time in HH:mm (24h). */
     quietHoursStart: string;
     /** Local time in HH:mm (24h); end before start crosses midnight. */

@@ -47,6 +47,8 @@ export interface NotificationsSectionInjected {
   setQuietHoursEnabled: (enabled: boolean) => void
   setQuietHoursStart: (value: string) => void
   setQuietHoursEnd: (value: string) => void
+  /** Persist the opt-in inline approval actions. */
+  setInlineApproval: (enabled: boolean) => void
   /** Persist the sound master switch. */
   setSoundEnabled: (enabled: boolean) => void
   /** Persist the master volume. */
@@ -211,7 +213,7 @@ function VolumeSlider({ value, label, onChange }: {
 export function NotificationsSection({
   t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost,
   setWebhookEnabled, setWebhookUrl, setRepeatReminderMinutes, setQuietHoursEnabled, setQuietHoursStart, setQuietHoursEnd,
-  setSoundEnabled, setVolume, setType, testSound,
+  setInlineApproval, setSoundEnabled, setVolume, setType, testSound,
   requestPermission, testBrowserNotification, uploadCustomSound,
 }: NotificationsSectionProps) {
   const { settings, permission, customSounds } = useStore(state => state)
@@ -372,6 +374,16 @@ export function NotificationsSection({
               }}
             />
             <span>{t('repeat.minutes')}</span>
+          </div>
+        </li>
+
+        <li className={css.row}>
+          <div className={css.rowText}>
+            <div className={css.rowTitle}>{t('inlineApproval.title')}</div>
+            <div className={css.desc}>{t('inlineApproval.desc')}</div>
+          </div>
+          <div className={css.rowActions}>
+            <Switch on={settings.inlineApproval} label={t('inlineApproval.title')} onChange={setInlineApproval} />
           </div>
         </li>
 
