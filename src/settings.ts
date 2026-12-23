@@ -97,10 +97,10 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = Object.freeze
   // a finished run.
   notificationMode: 'main-wait',
   soundEnabled: true,
-  // The full clean level of the chain: the limiter used to pin every setting
-  // above ~50% to this same output, so 1 keeps the loudness users had while the
-  // slider gains real authority downward.
-  volume: 1,
+  // Preserve reply-notify v1's 70% default. Existing v1 values migrate by
+  // dividing the old 0-100 value by 100; the sound engine is calibrated to
+  // the same output level for the same slider setting.
+  volume: 0.7,
   types: Object.freeze({
     completed: Object.freeze({ enabled: true, sound: 'chime' }),
     failed: Object.freeze({ enabled: true, sound: 'fault' }),

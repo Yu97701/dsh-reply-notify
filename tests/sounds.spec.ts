@@ -262,7 +262,7 @@ describe('SoundPlayer idle suspend (issue #6)', () => {
   })
 
   /* Regression for issue #25: with the volume node upstream of the limiter,
-   * the boosted synthesis always arrives above the limiter threshold, so every
+ * the calibrated synthesis uses the shared limiter before the volume node, so every
    * setting from ~50% up was pinned to the same output level and the slider
    * changed nothing audible. */
   it('puts the volume gain last so the slider scales the limited signal', () => {
@@ -272,7 +272,9 @@ describe('SoundPlayer idle suspend (issue #6)', () => {
     const boost = context.createGain.mock.results[0]?.value as FakeGain
     const volumeNode = context.createGain.mock.results[1]?.value as FakeGain
     const limiter = context.createDynamicsCompressor.mock.results[0]?.value as FakeCompressor
-    expect(boost.gain.value).toBe(2)
+  // v2.0.0 shipped with 2 (+6 dB) inherited from the upstream engine. That
+  // made migrated v1 sounds around ten times louder at the same slider value.
+  expect(boost.gain.value).toBe(0.2)
     expect(boost.connect).toHaveBeenCalledWith(limiter)
     expect(limiter.connect).toHaveBeenCalledWith(volumeNode)
     expect(volumeNode.connect).toHaveBeenCalledWith(context.destination)

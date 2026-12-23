@@ -17,6 +17,7 @@ describe('resolveNotificationSettings', () => {
     const resolved = resolveNotificationSettings(undefined)
     expect(resolved.soundEnabled).toBe(true)
     expect(resolved.browserEnabled).toBe(true)
+    expect(resolved.volume).toBe(0.7)
     expect(resolved.currentNotificationMode).toBe('hidden')
   })
 

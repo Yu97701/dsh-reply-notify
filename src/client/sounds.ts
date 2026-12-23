@@ -151,10 +151,15 @@ export function patternDuration(pattern: SoundPattern): number {
   return end
 }
 
-/** Fixed loudness preamp applied to the raw synthesis (≈ +6 dB). The volume
- *  slider sits downstream of the limiter, so this boost normalizes the four
- *  patterns to one level without ever canceling the slider. */
-const LOUDNESS_BOOST = 2
+/**
+ * Fixed preamp applied to the raw synthesis. reply-notify v1 played with a
+ * 0.9 × slider/100 curve; its sound recipes were written against that level.
+ * The unified v2 engine previously applied a +6 dB boost (2), which made a
+ * migrated v1 sound around ten times stronger for the same slider value.
+ * Keep the shared engine's stronger limiter/volume design, but calibrate the
+ * input to v1's output level so continuity of loudness is preserved.
+ */
+const LOUDNESS_BOOST = 0.2
 
 /** Lead time between `currentTime` and the first scheduled note. */
 const START_LEAD_SECONDS = 0.02
