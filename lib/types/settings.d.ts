@@ -70,6 +70,8 @@ export interface NotificationSettings {
     quietHoursEnabled: boolean;
     /** Show actionable Allow once / Reject buttons in the in-window approval alert. */
     inlineApproval: boolean;
+    /** Session ids whose alerts are muted regardless of event kind. */
+    mutedSessions: string[];
     /** Local time in HH:mm (24h). */
     quietHoursStart: string;
     /** Local time in HH:mm (24h); end before start crosses midnight. */

@@ -85,6 +85,8 @@ export interface NotificationSettings {
   quietHoursEnabled: boolean
   /** Show actionable Allow once / Reject buttons in the in-window approval alert. */
   inlineApproval: boolean
+  /** Session ids whose alerts are muted regardless of event kind. */
+  mutedSessions: string[]
   /** Local time in HH:mm (24h). */
   quietHoursStart: string
   /** Local time in HH:mm (24h); end before start crosses midnight. */
@@ -118,6 +120,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = Object.freeze
   repeatReminderMinutes: 10,
   quietHoursEnabled: false,
   inlineApproval: false,
+  mutedSessions: [],
   quietHoursStart: '22:00',
   quietHoursEnd: '08:00',
   soundEnabled: true,
@@ -236,6 +239,9 @@ export function resolveNotificationSettings(raw: unknown): NotificationSettings 
       ? source.quietHoursEnabled : DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnabled,
     inlineApproval: typeof source.inlineApproval === 'boolean'
       ? source.inlineApproval : DEFAULT_NOTIFICATION_SETTINGS.inlineApproval,
+    mutedSessions: Array.isArray(source.mutedSessions)
+      ? [...new Set(source.mutedSessions.filter((id): id is string => typeof id === 'string' && id.length > 0).slice(0, 500))]
+      : DEFAULT_NOTIFICATION_SETTINGS.mutedSessions,
     quietHoursStart: quietStart,
     quietHoursEnd: quietEnd,
     soundEnabled: typeof source.soundEnabled === 'boolean'

@@ -33,6 +33,8 @@ export declare const zh: {
     'inlineApproval.desc': string;
     'approval.allowOnce': string;
     'approval.reject': string;
+    'muted.title': string;
+    'muted.desc': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;
@@ -131,6 +133,8 @@ export declare const en: {
     'inlineApproval.desc': string;
     'approval.allowOnce': string;
     'approval.reject': string;
+    'muted.title': string;
+    'muted.desc': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;

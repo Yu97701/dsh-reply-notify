@@ -94,4 +94,21 @@ describe('quiet hours', () => {
     })
     expect(shown).toEqual(['模型 达到 Token 上限\n达到上限'])
   })
+
+  it('skips every alert for a muted session', () => {
+    const settings = structuredClone(DEFAULT_NOTIFICATION_SETTINGS)
+    settings.mutedSessions = ['muted']
+    let calls = 0
+    const dispatcher = new NotificationDispatcher({
+      settings: () => settings,
+      t: (key: string) => (zh as Record<string, string>)[key] ?? key,
+      playSound: () => { calls += 1 },
+      customSoundOf: () => undefined,
+      showBrowser: () => { calls += 1; return true },
+      isCurrent: () => false,
+      isHidden: () => false,
+    })
+    dispatcher.dispatch({ kind: 'permission', title: '静音任务', detail: '', model: '模型', sessionId: 'muted' as SessionId })
+    expect(calls).toBe(0)
+  })
 })

@@ -41,6 +41,7 @@ export const NotificationSettingsSchema: z<PersistedNotificationSettings> = z.ob
   repeatReminderMinutes: z.number().min(0).max(1440).default(DEFAULT_NOTIFICATION_SETTINGS.repeatReminderMinutes),
   quietHoursEnabled: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnabled),
   inlineApproval: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.inlineApproval),
+  mutedSessions: z.array(z.string()).default([]),
   quietHoursStart: z.string().default(DEFAULT_NOTIFICATION_SETTINGS.quietHoursStart),
   quietHoursEnd: z.string().default(DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnd),
   soundEnabled: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.soundEnabled),

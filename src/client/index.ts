@@ -60,7 +60,7 @@ import {
   type ChatSnapshotLike, type NotificationEvent, type PendingFacts, type SessionDetail,
 } from './notification-service.ts'
 import { showInAppAlert } from './in-app.ts'
-import { createNotificationsStore } from './settings-store.ts'
+import { createNotificationsStore, type SessionChoice } from './settings-store.ts'
 import {
   NotificationsSection, type NotificationsSectionInjected,
 } from './NotificationsSection.tsx'
@@ -113,6 +113,23 @@ export function apply(ctx: ClientContext): void {
     return snapshot.status === 'ready' && snapshot.value !== undefined
       ? snapshot.value
       : DEFAULT_NOTIFICATION_SETTINGS
+  }
+  const mainSessionChoices = (): SessionChoice[] => {
+    try {
+      const list = ctx.sessions.list.getSnapshot() as unknown as {
+        byId?: Record<string, { id?: unknown; displayTitle?: unknown; origin?: unknown; updatedAt?: unknown }>
+      }
+      return Object.values(list.byId ?? {})
+        .filter(row => row !== undefined && row.origin !== 'subagent' && typeof row.id === 'string')
+        .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+        .slice(0, 80)
+        .map(row => ({
+          id: String(row.id),
+          title: typeof row.displayTitle === 'string' && row.displayTitle.length > 0 ? row.displayTitle : String(row.id),
+        }))
+    } catch {
+      return []
+    }
   }
 
   // Scope → renderer store mirror. The renderer binds its own store instance
@@ -578,6 +595,7 @@ export function apply(ctx: ClientContext): void {
     bound = actions
     // First sync on mount: push the accepted scope value into the renderer's store.
     bound.adopt(scope.getSnapshot())
+    bound.setSessions(mainSessionChoices())
     return {
       setBrowserEnabled: async (enabled) => {
         if (enabled && currentSettings().alertStyle === 'system') {
@@ -600,6 +618,10 @@ export function apply(ctx: ClientContext): void {
       setQuietHoursStart: (value) => { persist('quietHoursStart', value) },
       setQuietHoursEnd: (value) => { persist('quietHoursEnd', value) },
       setInlineApproval: (enabled) => { persist('inlineApproval', enabled) },
+      setMutedSessions: (ids) => {
+        bound?.setMutedSessions(ids)
+        void scope.set('mutedSessions', ids)
+      },
       setSoundEnabled: (enabled) => { persist('soundEnabled', enabled) },
       setVolume: (volume) => { persist('volume', Math.min(1, Math.max(0, volume))) },
       setType: (kind, patch) => { persistType(kind, patch) },
@@ -628,6 +650,13 @@ export function apply(ctx: ClientContext): void {
       },
     }
   }
+
+  ctx.effect(() => {
+    const sync = (): void => { bound?.setSessions(mainSessionChoices()) }
+    const unsubscribe = ctx.sessions.list.subscribe(sync)
+    sync()
+    return unsubscribe
+  }, 'dsh-reply-notify: mute candidates')
 
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section',

@@ -25,6 +25,8 @@ export interface NotificationsSectionInjected {
     setQuietHoursEnd: (value: string) => void;
     /** Persist the opt-in inline approval actions. */
     setInlineApproval: (enabled: boolean) => void;
+    /** Persist the muted session ids. */
+    setMutedSessions: (ids: string[]) => void;
     /** Persist the sound master switch. */
     setSoundEnabled: (enabled: boolean) => void;
     /** Persist the master volume. */
@@ -46,4 +48,4 @@ export type NotificationsSectionProps = PropsRuntime<'settings.section'> & Props
  * Render the Notifications settings section.
  * @param props - composed slot props.
  */
-export declare function NotificationsSection({ t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost, setWebhookEnabled, setWebhookUrl, setRepeatReminderMinutes, setQuietHoursEnabled, setQuietHoursStart, setQuietHoursEnd, setInlineApproval, setSoundEnabled, setVolume, setType, testSound, requestPermission, testBrowserNotification, uploadCustomSound, }: NotificationsSectionProps): import("react").JSX.Element;
+export declare function NotificationsSection({ t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost, setWebhookEnabled, setWebhookUrl, setRepeatReminderMinutes, setQuietHoursEnabled, setQuietHoursStart, setQuietHoursEnd, setInlineApproval, setMutedSessions, setSoundEnabled, setVolume, setType, testSound, requestPermission, testBrowserNotification, uploadCustomSound, }: NotificationsSectionProps): import("react").JSX.Element;

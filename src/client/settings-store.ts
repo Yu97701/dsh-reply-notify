@@ -16,6 +16,12 @@ import {
 import { browserPermission, type BrowserPermission } from './browser-notify.ts'
 import { readCustomSounds, withCustomSound, type CustomSounds } from './custom-audio.ts'
 
+/** One main-session candidate offered by the mute picker. */
+export interface SessionChoice {
+  id: string
+  title: string
+}
+
 /** Store state mirrored from the preferences scope. */
 export interface NotificationsState {
   /** Scope readiness (`unavailable` = no accepted snapshot — defaults apply). */
@@ -28,6 +34,8 @@ export interface NotificationsState {
   permission: BrowserPermission
   /** Per-kind custom sound data URLs (browser-local; override the built-ins). */
   customSounds: CustomSounds
+  /** Recent main sessions available to the per-session mute picker. */
+  sessions: SessionChoice[]
 }
 
 /** Declared action shape giving the exported factory a stable return type. */
@@ -45,6 +53,8 @@ type NotificationsActions = {
   setQuietHoursStart: (draft: NotificationsState, value: string) => void
   setQuietHoursEnd: (draft: NotificationsState, value: string) => void
   setInlineApproval: (draft: NotificationsState, enabled: boolean) => void
+  setMutedSessions: (draft: NotificationsState, ids: string[]) => void
+  setSessions: (draft: NotificationsState, sessions: SessionChoice[]) => void
   setSoundEnabled: (draft: NotificationsState, enabled: boolean) => void
   setVolume: (draft: NotificationsState, volume: number) => void
   setType: (draft: NotificationsState, kind: NotificationType, patch: Partial<NotificationTypeSettings>) => void
@@ -64,6 +74,7 @@ export function createNotificationsStore(): EngineStoreHandle<NotificationsState
       settings: DEFAULT_NOTIFICATION_SETTINGS,
       permission: browserPermission(),
       customSounds: readCustomSounds(),
+      sessions: [],
     }),
     actions: {
       adopt: (draft, snapshot) => {
@@ -110,6 +121,12 @@ export function createNotificationsStore(): EngineStoreHandle<NotificationsState
       },
       setInlineApproval: (draft, enabled) => {
         draft.settings = { ...draft.settings, inlineApproval: enabled }
+      },
+      setMutedSessions: (draft, ids) => {
+        draft.settings = { ...draft.settings, mutedSessions: ids }
+      },
+      setSessions: (draft, sessions) => {
+        draft.sessions = sessions
       },
       setSoundEnabled: (draft, enabled) => {
         draft.settings = { ...draft.settings, soundEnabled: enabled }

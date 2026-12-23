@@ -11,6 +11,11 @@ import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/cli
 import { type AlertStyle, type CurrentNotificationMode, type NotificationMode, type NotificationSettings, type NotificationType, type NotificationTypeSettings } from '../settings.ts';
 import { type BrowserPermission } from './browser-notify.ts';
 import { type CustomSounds } from './custom-audio.ts';
+/** One main-session candidate offered by the mute picker. */
+export interface SessionChoice {
+    id: string;
+    title: string;
+}
 /** Store state mirrored from the preferences scope. */
 export interface NotificationsState {
     /** Scope readiness (`unavailable` = no accepted snapshot — defaults apply). */
@@ -23,6 +28,8 @@ export interface NotificationsState {
     permission: BrowserPermission;
     /** Per-kind custom sound data URLs (browser-local; override the built-ins). */
     customSounds: CustomSounds;
+    /** Recent main sessions available to the per-session mute picker. */
+    sessions: SessionChoice[];
 }
 /** Declared action shape giving the exported factory a stable return type. */
 type NotificationsActions = {
@@ -39,6 +46,8 @@ type NotificationsActions = {
     setQuietHoursStart: (draft: NotificationsState, value: string) => void;
     setQuietHoursEnd: (draft: NotificationsState, value: string) => void;
     setInlineApproval: (draft: NotificationsState, enabled: boolean) => void;
+    setMutedSessions: (draft: NotificationsState, ids: string[]) => void;
+    setSessions: (draft: NotificationsState, sessions: SessionChoice[]) => void;
     setSoundEnabled: (draft: NotificationsState, enabled: boolean) => void;
     setVolume: (draft: NotificationsState, volume: number) => void;
     setType: (draft: NotificationsState, kind: NotificationType, patch: Partial<NotificationTypeSettings>) => void;

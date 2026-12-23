@@ -529,6 +529,7 @@ export class NotificationDispatcher {
     const settings = this.deps.settings()
     const type = settings.types[event.kind]
     if (!type.enabled) return
+    if (settings.mutedSessions.includes(event.sessionId)) return
     const isCurrent = this.deps.isCurrent(event.sessionId)
     const mode = settings.currentNotificationMode
     // "Away" from the session you are reading: a backgrounded window counts

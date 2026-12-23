@@ -49,6 +49,8 @@ export interface NotificationsSectionInjected {
   setQuietHoursEnd: (value: string) => void
   /** Persist the opt-in inline approval actions. */
   setInlineApproval: (enabled: boolean) => void
+  /** Persist the muted session ids. */
+  setMutedSessions: (ids: string[]) => void
   /** Persist the sound master switch. */
   setSoundEnabled: (enabled: boolean) => void
   /** Persist the master volume. */
@@ -213,10 +215,14 @@ function VolumeSlider({ value, label, onChange }: {
 export function NotificationsSection({
   t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost,
   setWebhookEnabled, setWebhookUrl, setRepeatReminderMinutes, setQuietHoursEnabled, setQuietHoursStart, setQuietHoursEnd,
-  setInlineApproval, setSoundEnabled, setVolume, setType, testSound,
+  setInlineApproval, setMutedSessions, setSoundEnabled, setVolume, setType, testSound,
   requestPermission, testBrowserNotification, uploadCustomSound,
 }: NotificationsSectionProps) {
-  const { settings, permission, customSounds } = useStore(state => state)
+  const { settings, permission, customSounds, sessions } = useStore(state => state)
+  const muteOptions = [...sessions]
+  for (const id of settings.mutedSessions) {
+    if (!muteOptions.some(option => option.id === id)) muteOptions.push({ id, title: id })
+  }
 
   // The permission state is shown honestly: denied/unsupported explain why
   // nothing can fire, and an enabled switch without permission reads as
@@ -384,6 +390,29 @@ export function NotificationsSection({
           </div>
           <div className={css.rowActions}>
             <Switch on={settings.inlineApproval} label={t('inlineApproval.title')} onChange={setInlineApproval} />
+          </div>
+        </li>
+
+        <li className={css.row}>
+          <div className={css.rowText}>
+            <div className={css.rowTitle}>{t('muted.title')}</div>
+            <div className={css.desc}>{t('muted.desc')}</div>
+          </div>
+          <div className={css.rowActions}>
+            <select
+              multiple
+              className={css.urlInput}
+              style={{ height: 72, width: 260 }}
+              aria-label={t('muted.title')}
+              value={settings.mutedSessions}
+              onChange={(event) => {
+                setMutedSessions([...event.currentTarget.selectedOptions].map(option => option.value))
+              }}
+            >
+              {muteOptions.map(option => (
+                <option key={option.id} value={option.id}>{option.title}</option>
+              ))}
+            </select>
           </div>
         </li>
 

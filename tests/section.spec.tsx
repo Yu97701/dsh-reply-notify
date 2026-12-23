@@ -26,6 +26,7 @@ function stateOf(overrides: Partial<NotificationsState> = {}): NotificationsStat
     settings,
     permission: 'default',
     customSounds: {},
+    sessions: [],
     ...overrides,
   }
 }
@@ -46,6 +47,7 @@ function renderSection(state: NotificationsState, callbacks: Partial<Notificatio
     setQuietHoursStart: vi.fn(),
     setQuietHoursEnd: vi.fn(),
     setInlineApproval: vi.fn(),
+    setMutedSessions: vi.fn(),
     setSoundEnabled: vi.fn(),
     setVolume: vi.fn(),
     setType: vi.fn(),
