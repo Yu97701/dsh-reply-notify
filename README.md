@@ -1,125 +1,173 @@
-# Reply completion reminder
+# DSH 对话提醒
 
-A community [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin that shows a notification and plays a short chime when the assistant finishes a reply or pauses for a one-time permission request.
+**DeepSeek Harness 的轻量提醒插件 · 只做两件事：助手回复完成时，通过桌面系统通知提醒你回来看；助手等待单次权限批准时，提醒你回来处理。**
 
-Compatible with DSH 0.3.0-rc.4 on Windows Desktop. This is a community plugin, not an official DeepSeek project.
+适配 DSH 0.3.0-rc.4（Windows 桌面版已验证）。社区项目，非 DeepSeek 官方插件。
 
-[English](#reply-completion-reminder) | [中文](#中文)
+[功能](#功能) · [安装](#安装) · [设置](#设置) · [English](#english)
 
-## Installation
+## 效果预览
 
-### Install from GitHub (recommended)
+![Windows 桌面右下角的 DeepSeek Harness 通知](docs/images/windows-system-notification.png)
 
-1. Open DSH → **Plugins** → **Add plugin**.
-2. Enter this repository address:
-   `https://github.com/Yu97701/dsh-reply-notify`
-3. Install, then make sure **Reply completion reminder** is enabled.
+*Windows 桌面系统通知示例：助手回复完成时，屏幕右下角弹出 DeepSeek Harness 通知横幅。*
 
-The GitHub-address install requires a DSH build with plugin management and Git on the machine. If GitHub is unreachable, use the release zip instead.
+## 它是怎么提醒你的
 
-### Install from a release zip
+默认使用 **桌面系统通知**：Windows 会在屏幕右下角弹出 DeepSeek Harness 的通知横幅，效果类似桌面版微信/QQ 的消息提示；即使你在看别的软件、DSH 不在前台，也能看到（需保持 DSH 运行）。点击通知会回到对应会话。
 
-1. Download the latest zip from [Releases](https://github.com/Yu97701/dsh-reply-notify/releases).
-2. Extract it.
-3. Open DSH → **Plugins** → **Add plugin**, and select the extracted `dsh-reply-notify` folder (the folder containing `package.json`).
+也可以改成 **应用内提示**：只显示在 DSH 窗口内，可选右上角轻提示、居中弹窗或底部横幅。
 
-## Features
+## 功能
 
-- Notifies when the assistant finishes a reply and goes idle, including stopped turns and errors.
-- Notifies when the assistant pauses on a one-time permission/approval request.
-- Reminder styles: System notification, Top-right toast, Centered dialog, Bottom banner.
-- Sounds: Rising success, Crisp ding-dong, Soft chord, Double beep, Wood knock, Confirm request, Urgent triple, Bright bell, Water drop, Power sweep, Silent.
-- Separate permission-request notification and sound switches, with its own sound selection.
-- Preview and audition buttons on the plugin page.
-- Settings are stored locally in the browser and are not synced anywhere.
+- **两类关键时刻**：助手回复完成 / 停止 / 出错时提醒；等待单次权限批准时也提醒。
+- **4 种提醒样式**：桌面系统通知、右上角轻提示、居中弹窗、底部横幅。
+- **10 种提示音 + 静音**：完成提醒和权限申请可各选各的音效，音量可调，支持预览试听。
+- **权限申请独立开关**：通知与提示音可分别开启/关闭，并可选独立的权限申请提示音。
+- **显示兜底**：系统通知不可用或 2 秒内未确认显示时，自动改用应用内右上角轻提示。
+- **纯本地**：不联网、不需要 API Key；提示音由 Web Audio 实时合成。
 
-## Settings
+## 不只是“回复完成弹通知”
 
-Open **Plugins** → **Reply completion reminder**.
+- 除了回复完成，还覆盖等待单次权限批准的暂停时刻——任务不会悄悄卡在授权上。
+- 不只桌面通知：也提供三种 DSH 窗口内的提示样式。
+- 权限申请的通知和提示音可分别开关，还可各自选择提示音。
 
-- **General reminder settings**: reminder style and sound volume.
-- **Reply completion reminder**: completion sound, **Preview reminder**, **Play sound**.
-- **Permission request reminder**: notification/sound toggles, permission sound selector, **Preview permission request**, **Play permission sound**.
+## 安装
 
-Defaults: System notification, volume 70%, completion sound **Rising success**, permission sound **Confirm request**.
+### 从 GitHub 安装（推荐）
 
-## Notes and limitations
+1. 打开 DSH → **插件** → **添加插件**。
+2. 输入仓库地址：`https://github.com/Yu97701/dsh-reply-notify`
+3. 安装后确认 **DSH 对话提醒** 处于开启状态。
 
-- A reminder needs the DSH Web or Desktop page to remain open.
-- System notifications on Windows are created without a `tag`; Electron/Chromium otherwise drops toasts whose native tag exceeds 64 characters. If a notification does not report that it was shown within 2 seconds, the plugin falls back to the top-right toast.
-- In a normal browser, system notifications need permission for the page. Grant it on the plugin page with **Allow system notifications** (or a preview button); DSH Desktop normally grants it already.
-- Permission reminders follow the session's current effective pending interaction. If a higher-priority question or plan review is already pending in the same session, the approval reminder waits until the approval becomes current.
-- An approval that is already pending when the plugin loads or reloads is not announced again.
-- In-app toast, banner, and dialog notices share one slot, so a newer reminder can replace an older one that is still visible.
-- Subagent child sessions do not trigger reminders.
-- Opening a notification opens the session; it does not approve a pending permission request.
-- Sounds are synthesized in the browser with Web Audio; autoplay rules may delay audio until you have interacted with the page. Nothing is sent anywhere.
+用 GitHub 地址安装需要带插件管理的 DSH 版本，以及本机已安装 Git。如果无法访问 GitHub，请用下面的 Release 压缩包。
 
-## Compatibility
+### 从 Release 压缩包安装
 
-- Tested with DSH 0.3.0-rc.4 on Windows Desktop.
-- Package name: `@local/dsh-reply-notify`; it is installed from this repository or a release zip, not from npm.
-- The plugin is a DSH bundle; version support depends on the client services it uses.
+1. 从 [Releases](https://github.com/Yu97701/dsh-reply-notify/releases) 下载最新的 zip 并解压。
+2. 在 DSH → **插件** → **添加插件** 里选择解压后的 `dsh-reply-notify` 文件夹（含 `package.json` 的那一层）。
 
-## License
+## 设置
 
-[MIT](LICENSE). Not affiliated with DeepSeek.
-
----
-
-## 中文
-
-一个社区维护的 DeepSeek Harness 插件：助手回复完成，或因权限不足暂停等待单次授权时，弹出通知并播放提示音。
-
-适配 DSH 0.3.0-rc.4（Windows 桌面版）。这是社区插件，不是 DeepSeek 官方项目。
-
-### 安装
-
-**从 GitHub 安装（推荐）**
-
-1. 打开 DSH 的「插件」页面。
-2. 点「添加插件」，输入仓库地址：
-   `https://github.com/Yu97701/dsh-reply-notify`
-3. 安装后确认「对话完成提醒」处于开启状态。
-
-用 GitHub 地址安装需要带插件管理的 DSH 版本，以及本机已安装 Git。如果无法访问 GitHub，请下载 Release 压缩包。
-
-**从 Release 压缩包安装**
-
-1. 从 [Releases](https://github.com/Yu97701/dsh-reply-notify/releases) 下载最新压缩包并解压。
-2. 在 DSH 点「添加插件」，选择解压后的 `dsh-reply-notify` 文件夹（含 `package.json` 的那一层）。
-
-### 功能
-
-- 助手回复完成、停止或出错结束时提醒。
-- 助手暂停等待单次权限/授权时提醒。
-- 提醒方式：系统通知、右上角轻提示、居中弹窗、底部横幅。
-- 提示音：完成上扬、清脆叮咚、柔和和弦、双声提示、木质敲击、请求确认、紧急三连、清亮铃声、水滴提示、能量上扬、静音。
-- 「权限申请提醒」的通知和提示音可分别开关，并可选自己的提示音。
-- 插件页提供预览和试听按钮。
-
-### 设置
-
-打开「插件」→「对话完成提醒」：
+打开 **插件** → **DSH 对话提醒**：
 
 - **通用提醒设置**：提醒方式、提示音音量。
 - **回复完成提醒**：完成提示音、预览提醒、试听提示音。
-- **权限申请提醒**：通知/提示音开关、权限申请提示音、预览权限申请提醒、试听权限申请提示音。
+- **权限申请提醒**：权限申请时弹出通知/播放提示音开关、权限申请提示音、预览权限申请提醒、试听权限申请提示音。
 
-默认：系统通知，音量 70%，完成提示音「完成上扬」，权限申请提示音「请求确认」。
+默认：桌面系统通知（设置项「系统通知」）、音量 70%、完成提示音「完成上扬」、权限申请提示音「请求确认」。
 
-### 注意
+![插件设置页](docs/images/settings-permission-reminder.png)
 
-- 提醒需要保持 DSH 页面/程序打开。
-- Windows 系统通知不设置 `tag`（原生 tag 超过 64 字符会被 Electron/Chromium 静默丢弃）；2 秒内没有显示确认时自动回退到右上角轻提示。
-- 普通浏览器首次使用系统通知需要在插件页授权；DSH 桌面版通常已授权。
+*插件设置页：权限申请通知与提示音可分别开关，可选择提示音并预览、试听。*
+
+## 注意与限制
+
+- 提醒需要保持 DSH 运行；Web 版需要保持页面打开。
+- Windows 系统通知不设置 `tag`（原生 tag 超过 64 字符会被 Electron/Chromium 静默丢弃）；系统通知 2 秒内没有显示确认时自动回退到应用内右上角轻提示。
+- 普通浏览器首次使用系统通知需要在该插件页面授权；DSH 桌面版通常已授权。
 - 权限申请提醒依据会话当前生效的待处理交互。如果已有更高优先级的提问或计划确认，权限申请会在它成为当前交互后再提醒。
 - 插件加载或重载时已经存在的权限申请不补发提醒。
-- 应用内轻提示/横幅/弹窗共用一个位置，后到的提醒可能替换前一条。
+- 应用内轻提示 / 横幅 / 弹窗共用一个位置，后到的提醒可能替换前一条。
 - 子代理（subagent）的子会话不触发提醒。
-- 点击通知只打开会话，不会自动批准权限。
-- 声音在浏览器里实时合成，没有任何数据外传。
+- 点击通知只会打开会话，不会自动批准权限；回到 DSH 后请自己确认或拒绝。
+- 提示音在浏览器里实时合成；浏览器自动播放策略可能要求你先与页面交互一次。插件不发送任何数据。
 
-### 许可证
+## 兼容性
 
-[MIT](LICENSE)。本项目与 DeepSeek 官方无关。
+- 已在 Windows 桌面版 DeepSeek Harness 0.3.0-rc.4 测试。
+- 包名：`@local/dsh-reply-notify`；通过本仓库或 Release zip 安装，未发布到 npm。
+- 本插件是 DSH bundle，实际可用性取决于客户端提供的插件服务。
+
+## 许可证
+
+[MIT](LICENSE)。与 DeepSeek 官方无关。
+
+---
+
+## English
+
+### DSH conversation alerts
+
+A lightweight DeepSeek Harness plugin that does exactly two things: nudges you with a desktop system notification when the assistant finishes, stops, or fails a reply, and alerts you when it is waiting for a one-time permission approval.
+
+Tested with DSH 0.3.0-rc.4 on Windows Desktop. Community project, not affiliated with DeepSeek.
+
+### Preview
+
+![DeepSeek Harness notification in the bottom-right corner of Windows](docs/images/windows-system-notification.png)
+
+*Example of a Windows desktop notification: a DeepSeek Harness banner in the bottom-right corner when a reply finishes.*
+
+### How it notifies you
+
+By default it uses a **Windows desktop notification**: a DeepSeek Harness banner in the bottom-right corner of your screen, like a desktop messaging notification. It remains visible while another app is in front (DSH must stay running). Clicking it returns to the session.
+
+You can instead use **in-app prompts** inside DSH: a top-right toast, a centered dialog, or a bottom banner.
+
+### Features
+
+- Two trigger points: when the assistant finishes, stops, or errors a reply; and when it pauses for a one-time permission approval.
+- Four alert styles: Windows desktop notification, top-right toast, centered dialog, bottom banner.
+- Ten built-in sounds plus silent, with separate choices for reply completion and permission requests, adjustable volume, preview, and audition.
+- Separate notification and sound toggles for permission requests, with their own sound selector.
+- If the system notification cannot be shown or does not confirm display within 2 seconds, the plugin falls back to the in-app top-right toast.
+- Fully local: no network requests, no API key; sounds are synthesized in the browser with Web Audio.
+
+### Not just another completion toast
+
+- Covers the pause while waiting for a one-time permission approval, not only the end of a turn.
+- Offers three in-app prompt styles besides the desktop notification.
+- Permission notifications and sound are independently switchable, each with its own sound choice.
+
+### Installation
+
+**From GitHub (recommended)**
+
+1. Open DSH → **Plugins** → **Add plugin**.
+2. Enter `https://github.com/Yu97701/dsh-reply-notify`.
+3. Install and make sure **DSH conversation alerts** is enabled.
+
+Installing from the GitHub address requires a DSH build with plugin management and Git on the machine. If GitHub is unreachable, use the release zip.
+
+**From a release zip**
+
+1. Download the latest zip from [Releases](https://github.com/Yu97701/dsh-reply-notify/releases) and extract it.
+2. In DSH → **Plugins** → **Add plugin**, select the extracted `dsh-reply-notify` folder (the one containing `package.json`).
+
+### Settings
+
+Open **Plugins** → **DSH conversation alerts**:
+
+- **General reminder settings**: reminder style and sound volume.
+- **Reply completion reminder**: completion sound, preview reminder, play sound.
+- **Permission request reminder**: notification and sound toggles, permission sound selector, preview permission request, play permission sound.
+
+Defaults: desktop system notification, 70% volume, completion sound **Rising success**, permission request sound **Confirm request**.
+
+![Plugin settings](docs/images/settings-permission-reminder.png)
+
+*Plugin settings: switch permission-request notifications and sound separately, choose a sound, and preview or audition it.*
+
+### Notes and limitations
+
+- DSH must stay running; for the Web version, keep the page open.
+- Windows desktop notifications are created without a `tag` (Electron/Chromium silently drops toasts whose native tag exceeds 64 characters); if a notification does not confirm display within 2 seconds, the plugin falls back to the in-app top-right toast.
+- In a normal browser, system notifications need permission for the page. Grant it on the plugin page; DSH Desktop normally grants it already.
+- Permission reminders follow the session's current effective pending interaction. If a higher-priority question or plan review is already pending in the same session, the approval reminder waits until the approval becomes current.
+- An approval already pending when the plugin loads or reloads is not announced again.
+- In-app toast, banner, and dialog notices share one slot, so a newer reminder may replace an older one that is still visible.
+- Subagent child sessions do not trigger reminders.
+- Opening a notification opens the session; it does not approve a pending permission request.
+- Sounds are synthesized in the browser with Web Audio; autoplay rules may delay audio until you interact with the page. The plugin sends no data anywhere.
+
+### Compatibility
+
+- Tested with DSH 0.3.0-rc.4 on Windows Desktop.
+- Package name: `@local/dsh-reply-notify`; install from this repository or a release zip, not from npm.
+- This plugin is a DSH bundle; support depends on the client services it uses.
+
+### License
+
+[MIT](LICENSE). Not affiliated with DeepSeek.

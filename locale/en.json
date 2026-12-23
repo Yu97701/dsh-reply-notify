@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Reply completion reminder",
-    "description": "Shows a system notification or in-app popup and plays a chosen chime when the assistant finishes a reply or requests permission. Open Reply completion reminder in Plugins to change the reminder style, completion sound, permission-request toggles and sound, and volume, or preview them. Permission-request notifications and sound can be turned off separately. Reminders only fire while DSH is open."
+    "title": "DSH conversation alerts",
+    "description": "A lightweight reminder plugin for DeepSeek Harness: when the assistant finishes (or stops or fails) a reply, it alerts you with a Windows desktop notification — a DeepSeek Harness banner in the bottom-right corner of the screen — so you still see it while another app is in front (DSH must stay running). It also alerts you when the assistant pauses for a one-time permission approval. Supports in-app prompts (top-right toast, centered dialog, bottom banner), ten sounds plus silent, separate permission notification and sound toggles, and volume, preview, and audition controls on the plugin page."
   }
 }

@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Shows a notification and plays a chime when the assistant finishes replying or requests permission.",
+  "description": "A lightweight DeepSeek Harness reminder plugin: desktop or in-app alerts with optional chimes when a reply finishes or a permission approval is waiting.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,7 +26,8 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "docs"
   ],
   "dsh": {
     "bundle": {
