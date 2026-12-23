@@ -10,7 +10,7 @@
 
 ![Windows 桌面右下角的 DeepSeek Harness 通知](docs/images/windows-system-notification.png)
 
-*Windows 桌面系统通知示例：助手回复完成时，屏幕右下角弹出 DeepSeek Harness 通知横幅。*
+*Windows 桌面系统通知示例：标题显示任务名，正文显示模型与状态（图中为「任务完成提示框和提示音插件」/「DeepSeek-V4.1-Flash 已回复」）。*
 
 ## 它是怎么提醒你的
 
@@ -107,7 +107,7 @@ Tested with DSH 0.3.0-rc.4 on Windows Desktop. Community project, not affiliated
 
 ![DeepSeek Harness notification in the bottom-right corner of Windows](docs/images/windows-system-notification.png)
 
-*Example of a Windows desktop notification: a DeepSeek Harness banner in the bottom-right corner when a reply finishes.*
+*Example of a Windows desktop notification: the task name is the title, and the body shows the model and status (“DeepSeek-V4.1-Flash replied”).*
 
 ### How it notifies you
 
