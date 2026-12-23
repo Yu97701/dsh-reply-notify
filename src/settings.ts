@@ -108,8 +108,10 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = Object.freeze
   // that behavior: if system permission is missing the alert falls back to
   // the in-window toast instead of disappearing silently.
   browserEnabled: true,
-  // The session you are reading stays quiet by default unless hidden or minimized.
-  currentNotificationMode: 'hidden',
+  // Defaults baseline (2026-12-23): match the maintainer's local preferences.
+  // Future releases may change these defaults; they are no longer mirroring a
+  // live local configuration.
+  currentNotificationMode: 'always',
   // Main session only, after its subagents: a fan-out of parallel subagents
   // would otherwise alert once per subagent, and a pause between waves is not
   // a finished run.
@@ -129,19 +131,19 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = Object.freeze
   // the same output level for the same slider setting.
   volume: 0.7,
   types: Object.freeze({
-    completed: Object.freeze({ enabled: true, sound: 'chime' }),
-    failed: Object.freeze({ enabled: true, sound: 'fault' }),
-    question: Object.freeze({ enabled: true, sound: 'pop' }),
-    permission: Object.freeze({ enabled: true, sound: 'alert' }),
+    completed: Object.freeze({ enabled: true, sound: 'success' }),
+    failed: Object.freeze({ enabled: true, sound: 'success' }),
+    question: Object.freeze({ enabled: true, sound: 'success' }),
+    permission: Object.freeze({ enabled: true, sound: 'success' }),
   }),
 })
 
-/** Default sound per notification kind (the "default four sound effects"). */
+/** Default sound per notification kind for the frozen 2026-12-23 baseline. */
 export const DEFAULT_SOUND: Record<NotificationType, SoundId> = Object.freeze({
-  completed: 'chime',
-  failed: 'fault',
-  question: 'pop',
-  permission: 'alert',
+  completed: 'success',
+  failed: 'success',
+  question: 'success',
+  permission: 'success',
 })
 
 /**
@@ -213,7 +215,9 @@ export function resolveNotificationSettings(raw: unknown): NotificationSettings 
   // The current-session mode supersedes the legacy boolean notifyCurrent.
   const currentMode = (): CurrentNotificationMode => isCurrentNotificationMode(source.currentNotificationMode)
     ? source.currentNotificationMode
-    : source.notifyCurrent === true ? 'always' : DEFAULT_NOTIFICATION_SETTINGS.currentNotificationMode
+    : source.notifyCurrent === true ? 'always'
+      : source.notifyCurrent === false ? 'hidden'
+        : DEFAULT_NOTIFICATION_SETTINGS.currentNotificationMode
   // The mode supersedes the two legacy booleans; stored documents written
   // before the merge still resolve onto the matching mode.
   const mode = (): NotificationMode => {

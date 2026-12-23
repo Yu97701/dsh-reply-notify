@@ -1,6 +1,6 @@
 # Third-party notices / 第三方来源
 
-## dsh-session-notification (integrated code base)
+## dsh-session-notification (reused code base)
 
 - Author: dingyi222666
 - Source: https://github.com/dingyi222666/dsh-session-notification

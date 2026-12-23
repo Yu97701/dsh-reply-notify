@@ -18,7 +18,7 @@ describe('resolveNotificationSettings', () => {
     expect(resolved.soundEnabled).toBe(true)
     expect(resolved.browserEnabled).toBe(true)
     expect(resolved.volume).toBe(0.7)
-    expect(resolved.currentNotificationMode).toBe('hidden')
+    expect(resolved.currentNotificationMode).toBe('always')
   })
 
   it('defaults to main-session-only notifications after its subagents', () => {
@@ -29,7 +29,7 @@ describe('resolveNotificationSettings', () => {
   it('resolves the current-session mode, migrating the legacy notifyCurrent boolean', () => {
     const modeOf = (raw: unknown): CurrentNotificationMode => resolveNotificationSettings(raw).currentNotificationMode
     for (const mode of CURRENT_NOTIFICATION_MODES) expect(modeOf({ currentNotificationMode: mode })).toBe(mode)
-    expect(modeOf({ currentNotificationMode: 'invalid' })).toBe('hidden')
+    expect(modeOf({ currentNotificationMode: 'invalid' })).toBe('always')
     expect(modeOf({ notifyCurrent: true })).toBe('always')
     expect(modeOf({ notifyCurrent: false })).toBe('hidden')
   })
@@ -48,10 +48,10 @@ describe('resolveNotificationSettings', () => {
 
   it('assigns the default four sounds to the four kinds', () => {
     const resolved = resolveNotificationSettings(undefined)
-    expect(resolved.types.completed.sound).toBe('chime')
-    expect(resolved.types.failed.sound).toBe('fault')
-    expect(resolved.types.question.sound).toBe('pop')
-    expect(resolved.types.permission.sound).toBe('alert')
+    expect(resolved.types.completed.sound).toBe('success')
+    expect(resolved.types.failed.sound).toBe('success')
+    expect(resolved.types.question.sound).toBe('success')
+    expect(resolved.types.permission.sound).toBe('success')
   })
 
   it('merges a partial section over the defaults', () => {

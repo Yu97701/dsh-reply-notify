@@ -107,8 +107,7 @@ describe('NotificationsSection', () => {
     renderSection(stateOf())
     // Four pickers plus the sound master switch share the "提示音" label.
     expect(screen.getAllByLabelText(zh['sound.title'])).toHaveLength(5)
-    expect(screen.getAllByText(zh['sound.chime'])).toHaveLength(1)
-    expect(screen.getAllByText(zh['sound.alert'])).toHaveLength(1)
+    expect(screen.getAllByText(zh['sound.success'])).toHaveLength(4)
   })
 
   it('picks a sound from the menu and writes it through setType', () => {
@@ -131,7 +130,7 @@ describe('NotificationsSection', () => {
   it('previews the kind sound', () => {
     const callbacks = renderSection(stateOf())
     fireEvent.click(screen.getAllByText(zh['test.play'])[0])
-    expect(callbacks.testSound).toHaveBeenCalledWith('chime')
+    expect(callbacks.testSound).toHaveBeenCalledWith('success')
   })
 
   it('hides the preview button for a muted kind', () => {

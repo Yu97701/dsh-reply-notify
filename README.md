@@ -4,12 +4,12 @@
 
 适配 DSH 0.3.x（本机基线：Windows 桌面版 0.3.0-rc.4）。社区项目，非 DeepSeek 官方插件。
 
-## v2.0 的新内容
+## 功能更新
 
 **事件引擎、每类通知设置、自定义音频、专注/后台判断、子代理等待、多窗口去重和点击唤起**基于 MIT 许可的 [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification)；原插件的以下功能继续保留并接入同一套设置：
 
 - **四种呈现方式**：系统通知、右上角轻提示、居中弹窗、底部横幅。
-- **原插件的 10 种合成提示音**：完成上扬、清脆叮咚、柔和和弦、双声提示、木质敲击、请求确认、紧急三连、清亮铃声、水滴提示、能量上扬；连同整合来的 4 种，共 14 种内置音效。
+- **14 种合成提示音**：叮咚、低鸣、轻响、警示，以及完成上扬、清脆叮咚、柔和和弦、双声提示、木质敲击、请求确认、紧急三连、清亮铃声、水滴提示、能量上扬。
 - **通知标题显示本轮费用**：安装 `dsh-cost-meter` 时，回复完成或出错的标题会显示本轮估算金额，例如「任务完成提示框 · ¥0.1219」。费用直接读取该插件的结果，不在本插件内重复计价。
 - **外部 Webhook 推送**：可在设置里填自己的 HTTP(S) Webhook；每条通过开关、时机规则的提醒还会由宿主 POST 一条 JSON（`title`、`body`、`kind`、`sessionId`），可接到自己的手机推送服务。仍需 DSH 运行。
 - **更完整的结束状态**：除正常完成与出错外，读取 DSH Host 的 `turn/end` 结束原因，区分 Token 上限、被阻塞、被中止、进程中断，并用对应状态文案提醒（这些情况沿用「回复出错」的开关和音效）。
@@ -59,7 +59,7 @@
 - **提示音**：总开关、音量。
 - **四类事件**：每类单独开关、选声音、上传自定义音频、试听。
 
-默认：开启提醒，样式为系统通知；完成→「叮咚」、出错→「低鸣」、提问→「轻响」、权限→「警示」；音量 70%；当前会话仅在后台/最小化时提醒；子代理全部结束后再提醒主会话完成。
+默认：开启提醒，样式为系统通知；完成、出错、提问、权限四类都开启，提示音均为「完成上扬」；音量 70%；当前会话也提醒；子代理全部结束后再提醒主会话完成。标题旁显示本轮费用；外部 Webhook、静音时段、通知内直接审批默认关闭。
 
 ## 已知边界
 
@@ -80,9 +80,9 @@
 
 **DSH conversation alerts** for DeepSeek Harness. It notifies you when a reply finishes, fails, asks you something, or waits for permission approval. The task name is the title; the model and status are shown in the body.
 
-The event engine, per-kind settings, custom audio, focus/background handling, subagent-aware completion waits, cross-tab de-duplication and desktop window-raise behavior are based on the MIT-licensed [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification). v2.0 keeps reply-notify's four presentation styles (system notification, top-right toast, centered dialog, bottom banner), ten original synthesized sounds (14 built-ins total), task-title / model / status copy, response/error/question/tool detail, and migration from v1 settings. When dsh-cost-meter is installed, completed/failed titles also show that turn's estimated cost. An optional generic HTTP(S) webhook posts each allowed alert as JSON through the host; DSH must stay running. Host `turn/end` reasons distinguish token-limit, blocked, aborted and interrupted endings; pending approvals/questions can repeat on a configurable interval, and quiet hours can suppress non-permission alerts.
+The event engine, per-kind settings, custom audio, focus/background handling, subagent-aware completion waits, cross-tab de-duplication and desktop window-raise behavior are based on the MIT-licensed [dingyi222666/dsh-session-notification](https://github.com/dingyi222666/dsh-session-notification). The plugin keeps its four presentation styles (system notification, top-right toast, centered dialog, bottom banner), 14 built-in synthesized sounds, task-title / model / status copy, response/error/question/tool detail, and migration from v1 settings. When dsh-cost-meter is installed, completed/failed titles also show that turn's estimated cost. An optional generic HTTP(S) webhook posts each allowed alert as JSON through the host; DSH must stay running. Host `turn/end` reasons distinguish token-limit, blocked, aborted and interrupted endings; pending approvals/questions can repeat on a configurable interval, quiet hours can suppress non-permission alerts, per-session mute is available, and opt-in in-window Allow once / Reject buttons are available for live permission requests.
 
-This release does not bundle TTS, tray/spend panels, or service-specific IM integrations; external push is the generic webhook above.
+This release does not bundle TTS, tray/spend panels, or service-specific IM connectors; external push is the generic webhook above.
 
 **Install:** DSH → Plugins → Add plugin → `https://github.com/Yu97701/dsh-reply-notify`. If upgrading from v1.x, remove the old plugin first and install the latest one; the old style, sound, volume, and approval switches are migrated to the new settings when available. Refresh the DSH page or restart if the old UI remains.
 

@@ -52,9 +52,9 @@ export const NotificationSettingsSchema: z<PersistedNotificationSettings> = z.ob
     [NOTIFICATION_TYPES[2]]: typeSchema,
     [NOTIFICATION_TYPES[3]]: typeSchema,
   }).default({
-    completed: { enabled: true, sound: 'chime' },
-    failed: { enabled: true, sound: 'fault' },
-    question: { enabled: true, sound: 'pop' },
-    permission: { enabled: true, sound: 'alert' },
+    completed: { enabled: true, sound: 'success' },
+    failed: { enabled: true, sound: 'success' },
+    question: { enabled: true, sound: 'success' },
+    permission: { enabled: true, sound: 'success' },
   }),
 })

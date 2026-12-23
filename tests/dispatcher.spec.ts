@@ -49,7 +49,7 @@ describe('NotificationDispatcher', () => {
     const { deps, sounds, browser } = makeDeps()
     const dispatcher = new NotificationDispatcher(deps)
     dispatcher.dispatch(event('completed'))
-    expect(sounds).toEqual([{ sound: 'chime' }])
+    expect(sounds).toEqual([{ sound: 'success' }])
     expect(browser).toHaveLength(1)
     expect(browser[0].title).toBe('会话 a')
     expect(browser[0].body).toContain('已回复')
@@ -86,11 +86,11 @@ describe('NotificationDispatcher', () => {
     expect(sounds).toEqual([])
   })
 
-  it('stays fully quiet while the user watches that session (default)', () => {
+  it('alerts while the user watches that session by default', () => {
     const { deps, sounds, browser } = makeDeps({ isCurrent: (id) => id === 'a' })
     new NotificationDispatcher(deps).dispatch(event('completed', 'a'))
-    expect(sounds).toEqual([])
-    expect(browser).toEqual([])
+    expect(sounds).toEqual([{ sound: 'success' }])
+    expect(browser).toHaveLength(1)
   })
 
   // The current session alerts only while the user is away from it: a
@@ -109,7 +109,7 @@ describe('NotificationDispatcher', () => {
     })
     settings.currentNotificationMode = mode
     new NotificationDispatcher(deps).dispatch(event('completed', 'a'))
-    expect(sounds).toEqual(alerts ? [{ sound: 'chime' }] : [])
+    expect(sounds).toEqual(alerts ? [{ sound: 'success' }] : [])
     expect(browser).toHaveLength(alerts ? 1 : 0)
   })
 
@@ -136,7 +136,7 @@ describe('NotificationDispatcher', () => {
     const { deps, sounds, browser, settings } = makeDeps()
     settings.browserEnabled = false
     new NotificationDispatcher(deps).dispatch(event('permission'))
-    expect(sounds).toEqual([{ sound: 'alert' }])
+    expect(sounds).toEqual([{ sound: 'success' }])
     expect(browser).toEqual([])
   })
 
@@ -150,7 +150,7 @@ describe('NotificationDispatcher', () => {
   it('plays the built-in while a custom file is dormant (自定义 not selected)', () => {
     const { deps, sounds } = makeDeps({ customSoundOf: () => 'data:audio/wav;base64,AAA' })
     new NotificationDispatcher(deps).dispatch(event('completed'))
-    expect(sounds).toEqual([{ sound: 'chime' }])
+    expect(sounds).toEqual([{ sound: 'success' }])
   })
 
   it('plays nothing when 自定义 is selected but no file is stored', () => {

@@ -87,7 +87,7 @@ export interface NotificationSettings {
 }
 /** Default preferences applied when the user document holds no override. */
 export declare const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings;
-/** Default sound per notification kind (the "default four sound effects"). */
+/** Default sound per notification kind for the frozen 2026-12-23 baseline. */
 export declare const DEFAULT_SOUND: Record<NotificationType, SoundId>;
 /**
  * Narrow one candidate to a sound id.
