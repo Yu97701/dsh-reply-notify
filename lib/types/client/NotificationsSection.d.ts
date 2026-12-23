@@ -14,6 +14,15 @@ export interface NotificationsSectionInjected {
     setNotificationMode: (mode: NotificationMode) => void;
     /** Persist whether this turn's cost is appended to the alert title. */
     setShowTurnCost: (show: boolean) => void;
+    /** Persist the generic outbound webhook option. */
+    setWebhookEnabled: (enabled: boolean) => void;
+    setWebhookUrl: (url: string) => void;
+    /** Persist the pending-item follow-up interval. */
+    setRepeatReminderMinutes: (minutes: number) => void;
+    /** Persist the quiet-hours window. */
+    setQuietHoursEnabled: (enabled: boolean) => void;
+    setQuietHoursStart: (value: string) => void;
+    setQuietHoursEnd: (value: string) => void;
     /** Persist the sound master switch. */
     setSoundEnabled: (enabled: boolean) => void;
     /** Persist the master volume. */
@@ -35,4 +44,4 @@ export type NotificationsSectionProps = PropsRuntime<'settings.section'> & Props
  * Render the Notifications settings section.
  * @param props - composed slot props.
  */
-export declare function NotificationsSection({ t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost, setSoundEnabled, setVolume, setType, testSound, requestPermission, testBrowserNotification, uploadCustomSound, }: NotificationsSectionProps): import("react").JSX.Element;
+export declare function NotificationsSection({ t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost, setWebhookEnabled, setWebhookUrl, setRepeatReminderMinutes, setQuietHoursEnabled, setQuietHoursStart, setQuietHoursEnd, setSoundEnabled, setVolume, setType, testSound, requestPermission, testBrowserNotification, uploadCustomSound, }: NotificationsSectionProps): import("react").JSX.Element;

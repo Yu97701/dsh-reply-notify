@@ -10,9 +10,9 @@ describe('latestCompletedTurn', () => {
       { type: 'turn/end', seq: 20, data: { turn: 1 } },
       { type: 'turn/start', seq: 30, data: { turn: 2 } },
       { type: 'assistant/message', seq: 35, data: {} },
-      { type: 'turn/end', seq: 40, data: { turn: 2 } },
+      { type: 'turn/end', seq: 40, data: { turn: 2, reason: { kind: 'completed' } } },
     ]
-    expect(latestCompletedTurn(events)).toEqual({ startSeq: 30, endSeq: 40, turn: 2 })
+    expect(latestCompletedTurn(events)).toEqual({ startSeq: 30, endSeq: 40, turn: 2, reasonKind: 'completed' })
   })
 
   it('returns undefined for an open turn or an empty event window', () => {

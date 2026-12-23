@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_NOTIFICATION_SETTINGS, legacyReplyNotifySettings, resolveNotificationSettings,
 } from '../src/settings.ts'
-import { NotificationDispatcher, type NotificationEvent } from '../src/client/notification-service.ts'
+import { NotificationDispatcher, isQuietHours, type NotificationEvent } from '../src/client/notification-service.ts'
 import { zh } from '../src/client/locales.ts'
 import type { SessionId } from '@deepseek-ai/dsh-client-connection/client'
 
@@ -64,5 +64,34 @@ describe('model-aware notification body', () => {
       title: '任务完成提示框 · ¥0.1219',
       body: 'DeepSeek-V4.1-Flash 已回复\n已经补上开关和提示音。',
     }])
+  })
+})
+
+describe('quiet hours', () => {
+  it('supports ordinary and cross-midnight windows', () => {
+    expect(isQuietHours(new Date(2026, 11, 23, 23, 0), '22:00', '08:00')).toBe(true)
+    expect(isQuietHours(new Date(2026, 11, 23, 7, 59), '22:00', '08:00')).toBe(true)
+    expect(isQuietHours(new Date(2026, 11, 23, 8, 0), '22:00', '08:00')).toBe(false)
+    expect(isQuietHours(new Date(2026, 11, 23, 14, 0), '13:00', '18:00')).toBe(true)
+    expect(isQuietHours(new Date(2026, 11, 23, 14, 0), 'bad', '18:00')).toBe(false)
+  })
+
+  it('uses the more specific terminal status label while keeping failed settings', () => {
+    const shown: string[] = []
+    const settings = structuredClone(DEFAULT_NOTIFICATION_SETTINGS)
+    const dispatcher = new NotificationDispatcher({
+      settings: () => settings,
+      t: (key: string) => (zh as Record<string, string>)[key] ?? key,
+      playSound: () => {},
+      customSoundOf: () => undefined,
+      showBrowser: (_title, body) => { shown.push(body); return true },
+      isCurrent: () => false,
+      isHidden: () => false,
+    })
+    dispatcher.dispatch({
+      kind: 'failed', status: 'maxTokens', title: '任务', detail: '达到上限', model: '模型',
+      sessionId: 's' as SessionId,
+    })
+    expect(shown).toEqual(['模型 达到 Token 上限\n达到上限'])
   })
 })

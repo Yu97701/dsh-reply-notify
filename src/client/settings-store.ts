@@ -38,6 +38,12 @@ type NotificationsActions = {
   setCurrentNotificationMode: (draft: NotificationsState, mode: CurrentNotificationMode) => void
   setNotificationMode: (draft: NotificationsState, mode: NotificationMode) => void
   setShowTurnCost: (draft: NotificationsState, show: boolean) => void
+  setWebhookEnabled: (draft: NotificationsState, enabled: boolean) => void
+  setWebhookUrl: (draft: NotificationsState, url: string) => void
+  setRepeatReminderMinutes: (draft: NotificationsState, minutes: number) => void
+  setQuietHoursEnabled: (draft: NotificationsState, enabled: boolean) => void
+  setQuietHoursStart: (draft: NotificationsState, value: string) => void
+  setQuietHoursEnd: (draft: NotificationsState, value: string) => void
   setSoundEnabled: (draft: NotificationsState, enabled: boolean) => void
   setVolume: (draft: NotificationsState, volume: number) => void
   setType: (draft: NotificationsState, kind: NotificationType, patch: Partial<NotificationTypeSettings>) => void
@@ -82,6 +88,24 @@ export function createNotificationsStore(): EngineStoreHandle<NotificationsState
       },
       setShowTurnCost: (draft, show) => {
         draft.settings = { ...draft.settings, showTurnCost: show }
+      },
+      setWebhookEnabled: (draft, enabled) => {
+        draft.settings = { ...draft.settings, webhookEnabled: enabled }
+      },
+      setWebhookUrl: (draft, url) => {
+        draft.settings = { ...draft.settings, webhookUrl: url }
+      },
+      setRepeatReminderMinutes: (draft, minutes) => {
+        draft.settings = { ...draft.settings, repeatReminderMinutes: minutes }
+      },
+      setQuietHoursEnabled: (draft, enabled) => {
+        draft.settings = { ...draft.settings, quietHoursEnabled: enabled }
+      },
+      setQuietHoursStart: (draft, value) => {
+        draft.settings = { ...draft.settings, quietHoursStart: value }
+      },
+      setQuietHoursEnd: (draft, value) => {
+        draft.settings = { ...draft.settings, quietHoursEnd: value }
       },
       setSoundEnabled: (draft, enabled) => {
         draft.settings = { ...draft.settings, soundEnabled: enabled }

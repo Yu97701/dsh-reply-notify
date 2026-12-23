@@ -17,6 +17,18 @@ export declare const zh: {
     'style.banner': string;
     'cost.title': string;
     'cost.desc': string;
+    'webhook.title': string;
+    'webhook.desc': string;
+    'webhook.url': string;
+    'webhook.urlPlaceholder': string;
+    'webhook.invalid': string;
+    'repeat.title': string;
+    'repeat.desc': string;
+    'repeat.minutes': string;
+    'quiet.title': string;
+    'quiet.desc': string;
+    'quiet.start': string;
+    'quiet.end': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;
@@ -76,6 +88,10 @@ export declare const zh: {
     'notify.question.body': string;
     'notify.permission.title': string;
     'notify.permission.body': string;
+    'notify.maxTokens.body': string;
+    'notify.blocked.body': string;
+    'notify.aborted.body': string;
+    'notify.interrupted.body': string;
     'notify.fallbackModel': string;
 };
 /** The notifications namespace key union. */
@@ -95,6 +111,18 @@ export declare const en: {
     'style.banner': string;
     'cost.title': string;
     'cost.desc': string;
+    'webhook.title': string;
+    'webhook.desc': string;
+    'webhook.url': string;
+    'webhook.urlPlaceholder': string;
+    'webhook.invalid': string;
+    'repeat.title': string;
+    'repeat.desc': string;
+    'repeat.minutes': string;
+    'quiet.title': string;
+    'quiet.desc': string;
+    'quiet.start': string;
+    'quiet.end': string;
     'current.title': string;
     'current.desc': string;
     'current.mode.hidden': string;
@@ -154,5 +182,9 @@ export declare const en: {
     'notify.question.body': string;
     'notify.permission.title': string;
     'notify.permission.body': string;
+    'notify.maxTokens.body': string;
+    'notify.blocked.body': string;
+    'notify.aborted.body': string;
+    'notify.interrupted.body': string;
     'notify.fallbackModel': string;
 };

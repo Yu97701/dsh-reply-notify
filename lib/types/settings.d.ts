@@ -60,6 +60,18 @@ export interface NotificationSettings {
     notificationMode: NotificationMode;
     /** Append this turn's estimated cost beside the notification title when dsh-cost-meter is available. */
     showTurnCost: boolean;
+    /** POST each allowed alert to a user-supplied webhook via the host proxy. */
+    webhookEnabled: boolean;
+    /** Absolute http(s) webhook URL. Kept in this profile's browser-local settings. */
+    webhookUrl: string;
+    /** Re-alert a still-pending approval/question after this many minutes; 0 disables follow-ups. */
+    repeatReminderMinutes: number;
+    /** Suppress non-permission alerts during the local-time quiet window. */
+    quietHoursEnabled: boolean;
+    /** Local time in HH:mm (24h). */
+    quietHoursStart: string;
+    /** Local time in HH:mm (24h); end before start crosses midnight. */
+    quietHoursEnd: string;
     /** Master switch for sound playback. */
     soundEnabled: boolean;
     /** Master playback volume in [0, 1] (0–100%). It scales the signal after

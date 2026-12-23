@@ -75,6 +75,18 @@ export interface NotificationSettings {
   notificationMode: NotificationMode
   /** Append this turn's estimated cost beside the notification title when dsh-cost-meter is available. */
   showTurnCost: boolean
+  /** POST each allowed alert to a user-supplied webhook via the host proxy. */
+  webhookEnabled: boolean
+  /** Absolute http(s) webhook URL. Kept in this profile's browser-local settings. */
+  webhookUrl: string
+  /** Re-alert a still-pending approval/question after this many minutes; 0 disables follow-ups. */
+  repeatReminderMinutes: number
+  /** Suppress non-permission alerts during the local-time quiet window. */
+  quietHoursEnabled: boolean
+  /** Local time in HH:mm (24h). */
+  quietHoursStart: string
+  /** Local time in HH:mm (24h); end before start crosses midnight. */
+  quietHoursEnd: string
   /** Master switch for sound playback. */
   soundEnabled: boolean
   /** Master playback volume in [0, 1] (0–100%). It scales the signal after
@@ -99,6 +111,12 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = Object.freeze
   // a finished run.
   notificationMode: 'main-wait',
   showTurnCost: true,
+  webhookEnabled: false,
+  webhookUrl: '',
+  repeatReminderMinutes: 10,
+  quietHoursEnabled: false,
+  quietHoursStart: '22:00',
+  quietHoursEnd: '08:00',
   soundEnabled: true,
   // Preserve reply-notify v1's 70% default. Existing v1 values migrate by
   // dividing the old 0-100 value by 100; the sound engine is calibrated to
@@ -178,6 +196,14 @@ export function resolveNotificationSettings(raw: unknown): NotificationSettings 
   }
   const volume = typeof source.volume === 'number' && Number.isFinite(source.volume)
     ? Math.min(1, Math.max(0, source.volume)) : DEFAULT_NOTIFICATION_SETTINGS.volume
+  const repeatRaw = typeof source.repeatReminderMinutes === 'number' && Number.isFinite(source.repeatReminderMinutes)
+    ? source.repeatReminderMinutes : DEFAULT_NOTIFICATION_SETTINGS.repeatReminderMinutes
+  const repeatReminderMinutes = Math.min(1440, Math.max(0, Math.round(repeatRaw)))
+  const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/
+  const quietStart = typeof source.quietHoursStart === 'string' && timePattern.test(source.quietHoursStart)
+    ? source.quietHoursStart : DEFAULT_NOTIFICATION_SETTINGS.quietHoursStart
+  const quietEnd = typeof source.quietHoursEnd === 'string' && timePattern.test(source.quietHoursEnd)
+    ? source.quietHoursEnd : DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnd
   // The current-session mode supersedes the legacy boolean notifyCurrent.
   const currentMode = (): CurrentNotificationMode => isCurrentNotificationMode(source.currentNotificationMode)
     ? source.currentNotificationMode
@@ -198,6 +224,15 @@ export function resolveNotificationSettings(raw: unknown): NotificationSettings 
     notificationMode: mode(),
     showTurnCost: typeof source.showTurnCost === 'boolean'
       ? source.showTurnCost : DEFAULT_NOTIFICATION_SETTINGS.showTurnCost,
+    webhookEnabled: typeof source.webhookEnabled === 'boolean'
+      ? source.webhookEnabled : DEFAULT_NOTIFICATION_SETTINGS.webhookEnabled,
+    webhookUrl: typeof source.webhookUrl === 'string'
+      ? source.webhookUrl.slice(0, 2048) : DEFAULT_NOTIFICATION_SETTINGS.webhookUrl,
+    repeatReminderMinutes,
+    quietHoursEnabled: typeof source.quietHoursEnabled === 'boolean'
+      ? source.quietHoursEnabled : DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnabled,
+    quietHoursStart: quietStart,
+    quietHoursEnd: quietEnd,
     soundEnabled: typeof source.soundEnabled === 'boolean'
       ? source.soundEnabled : DEFAULT_NOTIFICATION_SETTINGS.soundEnabled,
     volume,

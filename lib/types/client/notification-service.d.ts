@@ -16,6 +16,7 @@
 import type { SessionId } from '@deepseek-ai/dsh-client-connection/client';
 import type { SessionListState, SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client';
 import type { NotificationMode, NotificationSettings, NotificationType, SoundId } from '../settings.ts';
+import type { WebhookPayload } from '../webhook-route.ts';
 /** Minimal structural view of the alpha chat target snapshot (ui-chat ChatSnapshot). */
 interface ChatViewNode {
     kind: string;
@@ -68,9 +69,17 @@ export interface NotificationEvent {
         decimals?: number;
         tokens?: number;
     };
+    /** More specific terminal state from the host's turn/end record; `kind` stays one of the four settings groups. */
+    status?: 'failed' | 'maxTokens' | 'blocked' | 'aborted' | 'interrupted';
 }
 /** Compact currency label appended to the task title, e.g. `¥0.1219`. */
 export declare function formatNotificationCost(cost: NotificationEvent['cost']): string;
+/**
+ * Whether a local-time instant is inside a quiet-hours window. Windows that
+ * cross midnight (start > end) include each evening and each following morning.
+ * Missing/invalid values or an empty window never suppress an alert.
+ */
+export declare function isQuietHours(now: Date, start: string, end: string): boolean;
 /** Engine dependencies (injected by the browser wiring; stubbed in tests). */
 export interface NotificationEnginePorts {
     /** Read one session's detail snapshot; undefined when unavailable. */
@@ -201,6 +210,8 @@ export interface NotificationDispatcherDeps {
      * callers working).
      */
     showAlert?: (title: string, body: string, kind: NotificationType, sessionId: SessionId) => void;
+    /** Optional same-origin host proxy for the generic outbound webhook. */
+    sendPush?: (payload: WebhookPayload) => void;
     /** Whether one session is the one currently shown in the main view. */
     isCurrent: (sessionId: SessionId) => boolean;
     /** Whether the document is hidden (background tab, minimized, or occluded). */

@@ -45,6 +45,8 @@ export interface TurnBounds {
   startSeq: number
   endSeq: number
   turn?: number
+  /** DSH's terminal reason kind from turn/end (completed, error, max-tokens, blocked, aborted, ...). */
+  reasonKind?: string
 }
 
 export interface TurnCostFacts {
@@ -58,6 +60,9 @@ export interface TurnCostFacts {
 export interface TurnFacts {
   ok: true
   cost: TurnCostFacts | null
+  end?: {
+    kind: string
+  }
 }
 
 /**
@@ -78,6 +83,11 @@ export function latestCompletedTurn(events: readonly SessionEventLike[] | undefi
   if (endIndex < 0) return undefined
   const end = events[endIndex]
   const turn = typeof end.data?.turn === 'number' ? end.data.turn : undefined
+  const reason = end.data?.reason
+  const reasonKind = typeof reason === 'object' && reason !== null
+    && typeof (reason as { kind?: unknown }).kind === 'string'
+    ? (reason as { kind: string }).kind
+    : undefined
   for (let index = endIndex - 1; index >= 0; index -= 1) {
     const event = events[index]
     if (event?.type !== 'turn/start' || !Number.isSafeInteger(event.seq)) continue
@@ -87,6 +97,7 @@ export function latestCompletedTurn(events: readonly SessionEventLike[] | undefi
       startSeq: event.seq as number,
       endSeq: end.seq as number,
       ...(turn === undefined ? {} : { turn }),
+      ...(reasonKind === undefined ? {} : { reasonKind }),
     }
   }
   return undefined
@@ -175,7 +186,11 @@ export function createTurnFactsHandler(ctx: Context): (req: IncomingMessage, res
         return
       }
       const cost = await readTurnCost(ctx, sessionId, bounds)
-      const body: TurnFacts = { ok: true, cost }
+      const body: TurnFacts = {
+        ok: true,
+        cost,
+        ...(bounds.reasonKind === undefined ? {} : { end: { kind: bounds.reasonKind } }),
+      }
       res.writeHead(200).end(JSON.stringify(body))
     })().catch(() => {
       if (!res.headersSent) res.writeHead(500)

@@ -25,6 +25,7 @@ import type {
 } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { NOTIFICATION_TAG_PREFIX } from './browser-notify.ts'
 import type { NotificationMode, NotificationSettings, NotificationType, SoundId } from '../settings.ts'
+import type { WebhookPayload } from '../webhook-route.ts'
 
 /** Minimal structural view of the alpha chat target snapshot (ui-chat ChatSnapshot). */
 interface ChatViewNode {
@@ -83,6 +84,8 @@ export interface NotificationEvent {
     decimals?: number
     tokens?: number
   }
+  /** More specific terminal state from the host's turn/end record; `kind` stays one of the four settings groups. */
+  status?: 'failed' | 'maxTokens' | 'blocked' | 'aborted' | 'interrupted'
 }
 
 /** Compact currency label appended to the task title, e.g. `¥0.1219`. */
@@ -99,6 +102,25 @@ export function formatNotificationCost(cost: NotificationEvent['cost']): string 
   return symbol === undefined
     ? `${currency} ${cost.amount.toFixed(digits)}`
     : `${symbol}${cost.amount.toFixed(digits)}`
+}
+
+function clockMinutes(value: string): number | undefined {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value)
+  if (match === null) return undefined
+  return Number(match[1]) * 60 + Number(match[2])
+}
+
+/**
+ * Whether a local-time instant is inside a quiet-hours window. Windows that
+ * cross midnight (start > end) include each evening and each following morning.
+ * Missing/invalid values or an empty window never suppress an alert.
+ */
+export function isQuietHours(now: Date, start: string, end: string): boolean {
+  const from = clockMinutes(start)
+  const to = clockMinutes(end)
+  if (from === undefined || to === undefined || from === to) return false
+  const current = now.getHours() * 60 + now.getMinutes()
+  return from < to ? current >= from && current < to : current >= from || current < to
 }
 
 /** Engine dependencies (injected by the browser wiring; stubbed in tests). */
@@ -466,6 +488,8 @@ export interface NotificationDispatcherDeps {
    * callers working).
    */
   showAlert?: (title: string, body: string, kind: NotificationType, sessionId: SessionId) => void
+  /** Optional same-origin host proxy for the generic outbound webhook. */
+  sendPush?: (payload: WebhookPayload) => void
   /** Whether one session is the one currently shown in the main view. */
   isCurrent: (sessionId: SessionId) => boolean
   /** Whether the document is hidden (background tab, minimized, or occluded). */
@@ -504,10 +528,12 @@ export class NotificationDispatcher {
     // 'always' is never quiet. Focus is read only when the mode needs it.
     const away = this.deps.isHidden() || (mode === 'unfocused' && this.deps.hasFocus?.() === false)
     if (isCurrent && !away && mode !== 'always') return
+    if (settings.quietHoursEnabled && event.kind !== 'permission'
+      && isQuietHours(new Date(), settings.quietHoursStart, settings.quietHoursEnd)) return
 
     const costLabel = formatNotificationCost(event.cost)
     const title = costLabel.length > 0 ? `${event.title} · ${costLabel}` : event.title
-    const template = this.deps.t(`notify.${event.kind}.body`)
+    const template = this.deps.t(`notify.${event.status ?? event.kind}.body`)
     const detail = truncateDetail(event.detail)
     const model = event.model !== undefined && event.model.trim().length > 0
       ? event.model.trim()
@@ -526,6 +552,14 @@ export class NotificationDispatcher {
       } else if (type.sound !== 'none') {
         this.deps.playSound(type.sound)
       }
+    }
+    if (settings.webhookEnabled && settings.webhookUrl.trim().length > 0) {
+      this.deps.sendPush?.({
+        title,
+        body,
+        kind: event.kind,
+        sessionId: event.sessionId,
+      })
     }
     if (!settings.browserEnabled) return
     if (this.deps.showAlert !== undefined) {

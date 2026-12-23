@@ -16,6 +16,8 @@ export interface TurnBounds {
     startSeq: number;
     endSeq: number;
     turn?: number;
+    /** DSH's terminal reason kind from turn/end (completed, error, max-tokens, blocked, aborted, ...). */
+    reasonKind?: string;
 }
 export interface TurnCostFacts {
     amount: number;
@@ -27,6 +29,9 @@ export interface TurnCostFacts {
 export interface TurnFacts {
     ok: true;
     cost: TurnCostFacts | null;
+    end?: {
+        kind: string;
+    };
 }
 /**
  * Find the newest closed turn in the live session event window.

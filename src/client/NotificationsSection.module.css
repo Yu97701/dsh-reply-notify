@@ -84,6 +84,25 @@
   margin-left: auto;
 }
 
+.urlInput {
+  width: min(360px, 42vw);
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  box-sizing: border-box;
+}
+
+.urlInput:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dsw-alias-border-l3);
+}
+
 /* Master permission state: quiet caption. */
 .permissionState {
   font-size: 12px;

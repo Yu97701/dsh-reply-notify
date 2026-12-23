@@ -66,6 +66,7 @@ import {
 } from './NotificationsSection.tsx'
 import { en, zh, type NotificationsKey } from './locales.ts'
 import { TURN_FACTS_ROUTE } from '../turn-facts-route.ts'
+import { WEBHOOK_ROUTE, type WebhookPayload } from '../webhook-route.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap {
@@ -139,7 +140,10 @@ export function apply(ctx: ClientContext): void {
       console.warn('[dsh-reply-notify] could not open the notification session', sessionId, error)
     }
   }
-  const fetchTurnCost = async (sessionId: SessionId): Promise<NotificationEvent['cost'] | undefined> => {
+  const fetchTurnFacts = async (sessionId: SessionId): Promise<{
+    cost?: NotificationEvent['cost']
+    endKind?: string
+  } | undefined> => {
     const controller = new AbortController()
     const timer = setTimeout(() => { controller.abort() }, 1500)
     try {
@@ -151,22 +155,38 @@ export function apply(ctx: ClientContext): void {
       const payload = await response.json() as {
         ok?: unknown
         cost?: { amount?: unknown; currency?: unknown; decimals?: unknown; tokens?: unknown } | null
+        end?: { kind?: unknown }
       }
+      if (payload?.ok !== true) return undefined
+      const endKind = typeof payload.end?.kind === 'string' ? payload.end.kind : undefined
       const cost = payload?.cost
-      if (payload?.ok !== true || cost == null || typeof cost.amount !== 'number' || !Number.isFinite(cost.amount)) {
-        return undefined
+      if (cost != null && typeof cost.amount === 'number' && Number.isFinite(cost.amount)) {
+        return {
+          ...(endKind === undefined ? {} : { endKind }),
+          cost: {
+            amount: cost.amount,
+            currency: typeof cost.currency === 'string' ? cost.currency : 'USD',
+            ...(typeof cost.decimals === 'number' ? { decimals: cost.decimals } : {}),
+            ...(typeof cost.tokens === 'number' ? { tokens: cost.tokens } : {}),
+          },
+        }
       }
-      return {
-        amount: cost.amount,
-        currency: typeof cost.currency === 'string' ? cost.currency : 'USD',
-        ...(typeof cost.decimals === 'number' ? { decimals: cost.decimals } : {}),
-        ...(typeof cost.tokens === 'number' ? { tokens: cost.tokens } : {}),
-      }
+      return endKind === undefined ? {} : { endKind }
     } catch {
       return undefined
     } finally {
       clearTimeout(timer)
     }
+  }
+  const pushToWebhook = (payload: WebhookPayload): void => {
+    const url = currentSettings().webhookUrl.trim()
+    if (!/^https?:\/\//i.test(url)) return
+    void fetch(WEBHOOK_ROUTE, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ url, payload }),
+    }).catch(() => { /* the in-app alert already fired; a push failure must not affect it */ })
   }
   const inAppLabels = (): { view: string; close: string; ok: string } => ({
     view: translate('ui.view'),
@@ -265,6 +285,7 @@ export function apply(ctx: ClientContext): void {
       }
       showInAppAlert(style, title, body, tone, inAppLabels(), open)
     },
+    sendPush: pushToWebhook,
     // dsh 0.1.7 dropped the list's `current` selection; the main view owns
     // selection through its reference source, so a session is "the one being
     // read" while the main-view reference retains it.
@@ -380,10 +401,29 @@ export function apply(ctx: ClientContext): void {
       // its own event, i.e. the pre-coordination behavior.
       void coordinator.claim(`${event.sessionId}:${event.kind}`).then(async (owned) => {
         if (!owned) return
-        const wantsCost = currentSettings().showTurnCost
-          && (event.kind === 'completed' || event.kind === 'failed')
-        const cost = wantsCost ? await fetchTurnCost(event.sessionId) : undefined
-        dispatcher.dispatch({ ...event, model, ...(cost === undefined ? {} : { cost }) })
+        const isRunEnd = event.kind === 'completed' || event.kind === 'failed'
+        const facts = isRunEnd ? await fetchTurnFacts(event.sessionId) : undefined
+        const endKinds: Record<string, NotificationEvent['status']> = {
+          error: 'failed',
+          'max-tokens': 'maxTokens',
+          blocked: 'blocked',
+          aborted: 'aborted',
+          interrupted: 'interrupted',
+        }
+        const status = event.kind === 'failed'
+          ? 'failed'
+          : facts?.endKind === undefined
+            ? undefined
+            : endKinds[facts.endKind]
+        const kind = status !== undefined && status !== 'failed' ? 'failed' : event.kind
+        const cost = currentSettings().showTurnCost ? facts?.cost : undefined
+        dispatcher.dispatch({
+          ...event,
+          kind,
+          ...(status === undefined ? {} : { status }),
+          model,
+          ...(cost === undefined ? {} : { cost }),
+        })
       })
     },
   })
@@ -422,17 +462,73 @@ export function apply(ctx: ClientContext): void {
     }
     return out
   }
-  ctx.effect(() => ctx.uiSession.sessionStatus.subscribe(() => {
-    engine.observePending(pendingFactsOf(ctx.uiSession.sessionStatus.getSnapshot()))
-  }), 'dsh-session-notification: pending watch')
+  const pendingForReminder = new Map<SessionId, { key: string; lastAt: number }>()
+  const syncPendingForReminder = (pending: Map<SessionId, PendingFacts>): void => {
+    const now = Date.now()
+    for (const [id, facts] of pending) {
+      const previous = pendingForReminder.get(id)
+      if (previous === undefined || previous.key !== facts.key) {
+        pendingForReminder.set(id, { key: facts.key, lastAt: now })
+      }
+    }
+    for (const id of [...pendingForReminder.keys()]) {
+      if (!pending.has(id)) pendingForReminder.delete(id)
+    }
+  }
+  ctx.effect(() => {
+    // Pending interactions that already existed at load stay silent (upstream
+    // behavior), but they do start the follow-up clock.
+    syncPendingForReminder(pendingFactsOf(ctx.uiSession.sessionStatus.getSnapshot()))
+    const unsubscribe = ctx.uiSession.sessionStatus.subscribe(() => {
+      const pending = pendingFactsOf(ctx.uiSession.sessionStatus.getSnapshot())
+      engine.observePending(pending)
+      syncPendingForReminder(pending)
+    })
+    const timer = window.setInterval(() => {
+      const minutes = currentSettings().repeatReminderMinutes
+      if (!(minutes > 0)) return
+      const pending = pendingFactsOf(ctx.uiSession.sessionStatus.getSnapshot())
+      const now = Date.now()
+      for (const [id, facts] of pending) {
+        const seen = pendingForReminder.get(id)
+        if (seen === undefined || seen.key !== facts.key) continue
+        if (now - seen.lastAt < minutes * 60_000) continue
+        seen.lastAt = now
+        const kind = facts.kind === 'approval' ? 'permission' as const : 'question' as const
+        const title = ctx.sessions.list.getSnapshot().byId[id]?.displayTitle ?? id
+        const model = modelLabelFor(id)
+        // A per-minute key lets one tab win across a multi-window desktop
+        // session while allowing the next reminder interval to alert again.
+        const key = `${id}:${kind}:repeat:${Math.floor(now / 60_000)}`
+        void coordinator.claim(key).then((owned) => {
+          if (!owned) return
+          dispatcher.dispatch({
+            kind, sessionId: id, title, detail: facts.detail,
+            ...(model ? { model } : {}),
+          })
+        })
+      }
+    }, 30_000)
+    return () => {
+      unsubscribe()
+      window.clearInterval(timer)
+      pendingForReminder.clear()
+    }
+  }, 'dsh-session-notification: pending watch')
 
   /** Persist one top-level preference through the scope, mirroring optimistically. */
-  const persist = (field: 'alertStyle' | 'browserEnabled' | 'currentNotificationMode' | 'notificationMode' | 'showTurnCost' | 'soundEnabled' | 'volume', value: unknown): void => {
+  const persist = (field: 'alertStyle' | 'browserEnabled' | 'currentNotificationMode' | 'notificationMode' | 'showTurnCost' | 'webhookEnabled' | 'webhookUrl' | 'repeatReminderMinutes' | 'quietHoursEnabled' | 'quietHoursStart' | 'quietHoursEnd' | 'soundEnabled' | 'volume', value: unknown): void => {
     if (field === 'browserEnabled') bound?.setBrowserEnabled(value as boolean)
     else if (field === 'alertStyle') bound?.setAlertStyle(value as AlertStyle)
     else if (field === 'currentNotificationMode') bound?.setCurrentNotificationMode(value as CurrentNotificationMode)
     else if (field === 'notificationMode') bound?.setNotificationMode(value as NotificationMode)
     else if (field === 'showTurnCost') bound?.setShowTurnCost(value as boolean)
+    else if (field === 'webhookEnabled') bound?.setWebhookEnabled(value as boolean)
+    else if (field === 'webhookUrl') bound?.setWebhookUrl(value as string)
+    else if (field === 'repeatReminderMinutes') bound?.setRepeatReminderMinutes(value as number)
+    else if (field === 'quietHoursEnabled') bound?.setQuietHoursEnabled(value as boolean)
+    else if (field === 'quietHoursStart') bound?.setQuietHoursStart(value as string)
+    else if (field === 'quietHoursEnd') bound?.setQuietHoursEnd(value as string)
     else if (field === 'soundEnabled') bound?.setSoundEnabled(value as boolean)
     else bound?.setVolume(value as number)
     void scope.set(field, value)
@@ -464,6 +560,12 @@ export function apply(ctx: ClientContext): void {
       setCurrentNotificationMode: (mode) => { persist('currentNotificationMode', mode) },
       setNotificationMode: (mode) => { persist('notificationMode', mode) },
       setShowTurnCost: (show) => { persist('showTurnCost', show) },
+      setWebhookEnabled: (enabled) => { persist('webhookEnabled', enabled) },
+      setWebhookUrl: (url) => { persist('webhookUrl', url.slice(0, 2048)) },
+      setRepeatReminderMinutes: (minutes) => { persist('repeatReminderMinutes', Math.min(1440, Math.max(0, Math.round(minutes)))) },
+      setQuietHoursEnabled: (enabled) => { persist('quietHoursEnabled', enabled) },
+      setQuietHoursStart: (value) => { persist('quietHoursStart', value) },
+      setQuietHoursEnd: (value) => { persist('quietHoursEnd', value) },
       setSoundEnabled: (enabled) => { persist('soundEnabled', enabled) },
       setVolume: (volume) => { persist('volume', Math.min(1, Math.max(0, volume))) },
       setType: (kind, patch) => { persistType(kind, patch) },

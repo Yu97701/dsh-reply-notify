@@ -36,6 +36,12 @@ export const NotificationSettingsSchema: z<PersistedNotificationSettings> = z.ob
   currentNotificationMode: z.union([...CURRENT_NOTIFICATION_MODES]).default(DEFAULT_NOTIFICATION_SETTINGS.currentNotificationMode),
   notificationMode: z.union([...NOTIFICATION_MODES]).default(DEFAULT_NOTIFICATION_SETTINGS.notificationMode),
   showTurnCost: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.showTurnCost),
+  webhookEnabled: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.webhookEnabled),
+  webhookUrl: z.string().max(2048).default(DEFAULT_NOTIFICATION_SETTINGS.webhookUrl),
+  repeatReminderMinutes: z.number().min(0).max(1440).default(DEFAULT_NOTIFICATION_SETTINGS.repeatReminderMinutes),
+  quietHoursEnabled: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnabled),
+  quietHoursStart: z.string().default(DEFAULT_NOTIFICATION_SETTINGS.quietHoursStart),
+  quietHoursEnd: z.string().default(DEFAULT_NOTIFICATION_SETTINGS.quietHoursEnd),
   soundEnabled: z.boolean().default(DEFAULT_NOTIFICATION_SETTINGS.soundEnabled),
   volume: z.number().min(0).max(1).default(DEFAULT_NOTIFICATION_SETTINGS.volume),
   types: z.object({

@@ -38,6 +38,15 @@ export interface NotificationsSectionInjected {
   setNotificationMode: (mode: NotificationMode) => void
   /** Persist whether this turn's cost is appended to the alert title. */
   setShowTurnCost: (show: boolean) => void
+  /** Persist the generic outbound webhook option. */
+  setWebhookEnabled: (enabled: boolean) => void
+  setWebhookUrl: (url: string) => void
+  /** Persist the pending-item follow-up interval. */
+  setRepeatReminderMinutes: (minutes: number) => void
+  /** Persist the quiet-hours window. */
+  setQuietHoursEnabled: (enabled: boolean) => void
+  setQuietHoursStart: (value: string) => void
+  setQuietHoursEnd: (value: string) => void
   /** Persist the sound master switch. */
   setSoundEnabled: (enabled: boolean) => void
   /** Persist the master volume. */
@@ -200,7 +209,9 @@ function VolumeSlider({ value, label, onChange }: {
  * @param props - composed slot props.
  */
 export function NotificationsSection({
-  t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost, setSoundEnabled, setVolume, setType, testSound,
+  t, useStore, setBrowserEnabled, setAlertStyle, setCurrentNotificationMode, setNotificationMode, setShowTurnCost,
+  setWebhookEnabled, setWebhookUrl, setRepeatReminderMinutes, setQuietHoursEnabled, setQuietHoursStart, setQuietHoursEnd,
+  setSoundEnabled, setVolume, setType, testSound,
   requestPermission, testBrowserNotification, uploadCustomSound,
 }: NotificationsSectionProps) {
   const { settings, permission, customSounds } = useStore(state => state)
@@ -292,6 +303,75 @@ export function NotificationsSection({
           </div>
           <div className={css.rowActions}>
             <Switch on={settings.showTurnCost} label={t('cost.title')} onChange={setShowTurnCost} />
+          </div>
+        </li>
+
+        <li className={css.row}>
+          <div className={css.rowText}>
+            <div className={css.rowTitle}>{t('webhook.title')}</div>
+            <div className={css.desc}>{t('webhook.desc')}</div>
+          </div>
+          <div className={css.rowActions}>
+            <input
+              className={css.urlInput}
+              type="url"
+              inputMode="url"
+              aria-label={t('webhook.url')}
+              placeholder={t('webhook.urlPlaceholder')}
+              value={settings.webhookUrl}
+              onChange={(event) => { setWebhookUrl(event.currentTarget.value) }}
+            />
+            <Switch on={settings.webhookEnabled} label={t('webhook.title')} onChange={setWebhookEnabled} />
+          </div>
+        </li>
+
+        <li className={css.row}>
+          <div className={css.rowText}>
+            <div className={css.rowTitle}>{t('quiet.title')}</div>
+            <div className={css.desc}>{t('quiet.desc')}</div>
+          </div>
+          <div className={css.rowActions}>
+            <input
+              className={css.urlInput}
+              style={{ width: 96 }}
+              type="time"
+              aria-label={t('quiet.start')}
+              value={settings.quietHoursStart}
+              onChange={(event) => { setQuietHoursStart(event.currentTarget.value) }}
+            />
+            <span>–</span>
+            <input
+              className={css.urlInput}
+              style={{ width: 96 }}
+              type="time"
+              aria-label={t('quiet.end')}
+              value={settings.quietHoursEnd}
+              onChange={(event) => { setQuietHoursEnd(event.currentTarget.value) }}
+            />
+            <Switch on={settings.quietHoursEnabled} label={t('quiet.title')} onChange={setQuietHoursEnabled} />
+          </div>
+        </li>
+
+        <li className={css.row}>
+          <div className={css.rowText}>
+            <div className={css.rowTitle}>{t('repeat.title')}</div>
+            <div className={css.desc}>{t('repeat.desc')}</div>
+          </div>
+          <div className={css.rowActions}>
+            <input
+              className={css.urlInput}
+              style={{ width: 96 }}
+              type="number"
+              min={0}
+              max={1440}
+              aria-label={t('repeat.minutes')}
+              value={settings.repeatReminderMinutes}
+              onChange={(event) => {
+                const value = Number(event.currentTarget.value)
+                setRepeatReminderMinutes(Number.isFinite(value) ? value : 0)
+              }}
+            />
+            <span>{t('repeat.minutes')}</span>
           </div>
         </li>
 

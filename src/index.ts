@@ -13,12 +13,15 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { registerDesktopRaise } from './desktop-raise.ts'
 import { registerTurnFacts } from './turn-facts.ts'
+import { registerWebhook } from './webhook.ts'
 
 export { NOTIFICATIONS_NS, CURRENT_NOTIFICATION_MODES } from './settings.ts'
 export type { CurrentNotificationMode, NotificationSettings, NotificationTypeSettings, NotificationType, SoundId } from './settings.ts'
 export { DEFAULT_NOTIFICATION_SETTINGS, NOTIFICATION_TYPES, SOUND_IDS, resolveNotificationSettings } from './settings.ts'
 export { NotificationSettingsSchema } from './schema.ts'
 export { latestCompletedTurn, readTurnCost, TURN_FACTS_ROUTE } from './turn-facts.ts'
+export { sendWebhook } from './webhook.ts'
+export { WEBHOOK_ROUTE, type WebhookPayload } from './webhook-route.ts'
 
 /**
  * Start the host half: desktop window raise and read-only turn cost facts.
@@ -27,4 +30,5 @@ export { latestCompletedTurn, readTurnCost, TURN_FACTS_ROUTE } from './turn-fact
 export function apply(ctx: Context): void {
   registerDesktopRaise(ctx)
   registerTurnFacts(ctx)
+  registerWebhook(ctx)
 }
