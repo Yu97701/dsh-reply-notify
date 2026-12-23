@@ -1,0 +1,47 @@
+{
+  "name": "@local/dsh-reply-notify",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shows a notification and plays a chime when the assistant finishes replying or requests permission.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Yu97701/dsh-reply-notify.git"
+  },
+  "homepage": "https://github.com/Yu97701/dsh-reply-notify#readme",
+  "bugs": {
+    "url": "https://github.com/Yu97701/dsh-reply-notify/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-session-status",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  }
+}

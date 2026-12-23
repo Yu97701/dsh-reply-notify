@@ -1,0 +1,4 @@
+- insert:
+    - id: reply-notify
+      name: '@local/dsh-reply-notify'
+      config: {}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Reply completion reminder",
+    "description": "Shows a system notification or in-app popup and plays a chosen chime when the assistant finishes a reply or requests permission. Open Reply completion reminder in Plugins to change the reminder style, completion sound, permission-request toggles and sound, and volume, or preview them. Permission-request notifications and sound can be turned off separately. Reminders only fire while DSH is open."
+  }
+}
