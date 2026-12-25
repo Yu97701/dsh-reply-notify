@@ -40,6 +40,7 @@
     "cordis.patch.yml",
     "icon.svg",
     "docs",
+    "screenshots.json",
     "README.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md"
