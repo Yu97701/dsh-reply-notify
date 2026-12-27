@@ -37,8 +37,9 @@ import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 // dsh 0.2.3 moved the Session status table out of ui-session into its own
-// package/service (`uiSession.sessionStatus`), so both the type and the
-// service now come from dsh-client-ui-session-status.
+// package/service, so both the type and the service now come from
+// dsh-client-ui-session-status. Inject the colon-qualified service key added
+// in dsh 0.4; the property access below stays `ctx.uiSession.sessionStatus`.
 import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type {
   SessionStatusSnapshot,
@@ -90,10 +91,11 @@ const SETTLE_MS = 250
 
 /** Required services: the slot registry, dictionaries, the session list, the
  *  alpha chat view (uiConversation), and the Session status table
- *  (`uiSession.sessionStatus`, its own service since dsh 0.2.3 and the source
- *  of the question/approval edges). */
+ *  (`uiSession:sessionStatus`, the colon-qualified key introduced in dsh 0.4;
+ *  its own service since dsh 0.2.3 and the source of the question/approval
+ *  edges). */
 export const inject = [
-  'slots', 'locale', 'sessions', 'uiConversation', 'uiSession', 'uiSession.sessionStatus', 'uiWorkspace',
+  'slots', 'locale', 'sessions', 'uiConversation', 'uiSession', 'uiSession:sessionStatus', 'uiWorkspace',
 ]
 
 /**
@@ -253,7 +255,7 @@ export function apply(ctx: ClientContext): void {
       .finally(() => { modelCatalogLoading = false })
   }
   try {
-    (ctx as any).inject(['remote', 'remote.models'], (scope: any) => {
+    (ctx as any).inject(['remote', 'remote:models'], (scope: any) => {
       scope.effect(() => {
         modelsRemote = scope.remote.models
         loadModelCatalog()
@@ -489,8 +491,9 @@ export function apply(ctx: ClientContext): void {
 
   // The pending-interaction map and the running bit live in the Session status
   // table (running + pendingInteraction + completionUnread per session),
-  // provided as its own `uiSession.sessionStatus` service since dsh 0.2.3:
-  // observe its pendingInteraction values for question/approval edges.
+  // provided under the colon-qualified `uiSession:sessionStatus` service key
+  // (dsh 0.4); it is read as `ctx.uiSession.sessionStatus` to observe its
+  // pendingInteraction values for question/approval edges.
   const pendingFactsOf = (statuses: SessionStatusSnapshot): Map<SessionId, PendingFacts> => {
     const out = new Map<SessionId, PendingFacts>()
     for (const [id, status] of statuses) {

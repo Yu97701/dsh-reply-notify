@@ -14,8 +14,9 @@ declare module '@deepseek-ai/dsh-api-session-controller/client' {
 }
 /** Required services: the slot registry, dictionaries, the session list, the
  *  alpha chat view (uiConversation), and the Session status table
- *  (`uiSession.sessionStatus`, its own service since dsh 0.2.3 and the source
- *  of the question/approval edges). */
+ *  (`uiSession:sessionStatus`, the colon-qualified key introduced in dsh 0.4;
+ *  its own service since dsh 0.2.3 and the source of the question/approval
+ *  edges). */
 export declare const inject: string[];
 /**
  * Client plugin body: bind the browser-local preferences scope, register the
